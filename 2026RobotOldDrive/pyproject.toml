@@ -26,4 +26,8 @@ components = [
 ]
 
 # Other pip packages to install
-requires = []
+requires = [
+    "robotpy-rev",
+    "robotpy-navx",
+
+]
