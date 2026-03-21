@@ -1,138 +1,142 @@
-#
-# Copyright (c) FIRST and other WPILib contributors.
-# Open Source Software; you can modify and/or share it under the terms of
-# the WPILib BSD license file in the root directory of this project.
-#
 
-import math
 import rev
+import math
 
-import wpilib
-import wpimath.controller
-import wpimath.geometry
-import wpimath.kinematics
-import wpimath.trajectory
-
-kWheelRadius = 0.0508
-kEncoderResolution = 4096
-kModuleMaxAngularVelocity = math.pi
-kModuleMaxAngularAcceleration = math.tau
-
+from wpilib import AnalogEncoder
+from wpimath.geometry import Rotation2d
+from wpimath.kinematics import SwerveModulePosition, SwerveModuleState
+import constants
+from typing import Tuple
 
 class SwerveModule:
-    def __init__(
-        self,
-        driveMotorChannel: int,
-        turningMotorChannel: int,
-        driveEncoderChannelA: int,
-        driveEncoderChannelB: int,
-        turningEncoderChannelA: int,
-        turningEncoderChannelB: int,
-    ) -> None:
-        """Constructs a SwerveModule with a drive motor, turning motor, drive encoder and turning encoder.
-
-        :param driveMotorChannel:      PWM output for the drive motor.
-        :param turningMotorChannel:    PWM output for the turning motor.
-        :param driveEncoderChannelA:   DIO input for the drive encoder channel A
-        :param driveEncoderChannelB:   DIO input for the drive encoder channel B
-        :param turningEncoderChannelA: DIO input for the turning encoder channel A
-        :param turningEncoderChannelB: DIO input for the turning encoder channel B
+    
+    def __init__(self, dm_id: int, sm_id: int, analog_channel: int, steer_offset: float, drive_invert: bool, steer_invert: bool):
+        print(f"Creating SwerveModule with drive CAN {dm_id}, steer CAN {sm_id}, enc CAN {analog_channel}, steer_offset {steer_offset}")
         """
-        self.driveMotor = wpilib.PWMSparkMax(driveMotorChannel)
-        self.turningMotor = wpilib.PWMSparkMax(turningMotorChannel)
-
-        self.driveEncoder = wpilib.Encoder(driveEncoderChannelA, driveEncoderChannelB)
-        self.turningEncoder = wpilib.Encoder(
-            turningEncoderChannelA, turningEncoderChannelB
-        )
-
-        # Gains are for example purposes only - must be determined for your own robot!
-        self.drivePIDController = wpimath.controller.PIDController(1, 0, 0)
-
-        # Gains are for example purposes only - must be determined for your own robot!
-        self.turningPIDController = wpimath.controller.ProfiledPIDController(
-            1,
-            0,
-            0,
-            wpimath.trajectory.TrapezoidProfile.Constraints(
-                kModuleMaxAngularVelocity,
-                kModuleMaxAngularAcceleration,
-            ),
-        )
-
-        # Gains are for example purposes only - must be determined for your own robot!
-        self.driveFeedforward = wpimath.controller.SimpleMotorFeedforwardMeters(1, 3)
-        self.turnFeedforward = wpimath.controller.SimpleMotorFeedforwardMeters(1, 0.5)
-
-        # Set the distance per pulse for the drive encoder. We can simply use the
-        # distance traveled for one rotation of the wheel divided by the encoder
-        # resolution.
-        self.driveEncoder.setDistancePerPulse(
-            math.tau * kWheelRadius / kEncoderResolution
-        )
-
-        # Set the distance (in this case, angle) in radians per pulse for the turning encoder.
-        # This is the the angle through an entire rotation (2 * pi) divided by the
-        # encoder resolution.
-        self.turningEncoder.setDistancePerPulse(math.tau / kEncoderResolution)
-
-        # Limit the PID Controller's input range between -pi and pi and set the input
-        # to be continuous.
-        self.turningPIDController.enableContinuousInput(-math.pi, math.pi)
-
-    def getState(self) -> wpimath.kinematics.SwerveModuleState:
-        """Returns the current state of the module.
-
-        :returns: The current state of the module.
-        """
-        return wpimath.kinematics.SwerveModuleState(
-            self.driveEncoder.getRate(),
-            wpimath.geometry.Rotation2d(self.turningEncoder.getDistance()),
-        )
-
-    def getPosition(self) -> wpimath.kinematics.SwerveModulePosition:
-        """Returns the current position of the module.
-
-        :returns: The current position of the module.
-        """
-        return wpimath.kinematics.SwerveModulePosition(
-            self.driveEncoder.getDistance(),
-            wpimath.geometry.Rotation2d(self.turningEncoder.getDistance()),
-        )
-
-    def setDesiredState(
-        self, desiredState: wpimath.kinematics.SwerveModuleState
-    ) -> None:
-        """Sets the desired state for the module.
-
-        :param desiredState: Desired state with speed and angle.
+        dm_id: Drive motor CAN ID, int.
+        sm_id: Steer motor CAN ID, int.
+        enc_id: Absolute encoder CAN ID, int.
+        mod_offset: For Phoenix5 CANCoder setup, float. <- Scheduled to be deprecated. (We renamed it to steer_offset)
+        drive_invert: Boolean for inverting drive motor, True/False.
+        steer_invert: Boolean for inverting steer motor, True/False.
         """
 
-        encoderRotation = wpimath.geometry.Rotation2d(self.turningEncoder.getDistance())
+        # create motors, encoders, and pid loops
+        self.drive_motor = rev.SparkFlex(dm_id, rev.SparkFlex.MotorType.kBrushless)
+        self.steer_motor = rev.SparkMax(sm_id, rev.SparkMax.MotorType.kBrushless)
+        self.drive_encoder = self.drive_motor.getEncoder()
+        self.steer_encoder = self.steer_motor.getEncoder()
+        self.absolute_encoder = self.steer_motor.getAbsoluteEncoder()
+        self.steer_offset = steer_offset
+       
+        self.drive_pid = self.drive_motor.getClosedLoopController()
+        self.steer_pid = self.steer_motor.getClosedLoopController()
 
-        # Optimize the reference state to avoid spinning further than 90 degrees
-        desiredState.optimize(encoderRotation)
+        '''
+        to adjust the configurations of a motor controller, you can no longer
+        just pass them to to motor controller itself, you must create a seperate
+        instance of a config, adjust the configs and then apply them using
+        .configure() This is what happens below
+        '''
 
-        # Scale speed by cosine of angle error. This scales down movement perpendicular to the desired
-        # direction of travel that can occur when modules change directions. This results in smoother
-        # driving.
-        desiredState.cosineScale(encoderRotation)
+        # create motor configs
+        drive_motor_config = rev.SparkFlexConfig()
+        steer_motor_config = rev.SparkMaxConfig()
 
-        # Calculate the drive output from the drive PID controller.
-        driveOutput = self.drivePIDController.calculate(
-            self.driveEncoder.getRate(), desiredState.speed
-        )
+        # adjust drive motor config
+        drive_motor_config.encoder.velocityConversionFactor(constants.DriveConstants.d_velocity_conversion_factor)
+        drive_motor_config.encoder.positionConversionFactor(constants.DriveConstants.d_position_conversion_factor)
+        drive_motor_config.inverted(drive_invert)
+        drive_motor_config.closedLoopRampRate(constants.DriveConstants.closed_loop_ramp)
+        drive_motor_config.openLoopRampRate(constants.DriveConstants.open_loop_ramp)
+        drive_motor_config.smartCurrentLimit(constants.DriveConstants.drive_current_limit)
+        drive_motor_config.setIdleMode(rev.SparkFlexConfig.IdleMode.kBrake)
+        drive_motor_config.closedLoop.pidf(constants.DriveConstants.ob_drive_pid[0], constants.DriveConstants.ob_drive_pid[1], constants.DriveConstants.ob_drive_pid[2], constants.DriveConstants.ob_drive_pid[3])
 
-        driveFeedforward = self.driveFeedforward.calculate(desiredState.speed)
+        # adjust steer motor config
+        steer_motor_config.encoder.positionConversionFactor(1 / constants.DriveConstants.angle_gear_ratio)
+        steer_motor_config.absoluteEncoder.zeroOffset(steer_offset) #This shouldn't be causing any problems as far as errors go. Text me(Mordecai) the exact error or take a screenshot and plug it into chat. Let's see what we get because I bet that this isn't what's causing the error at least as far as syntax goes. The only issues I can think of it causing are with the argument variable. Maybe doa little checking on it. Good luck
+        steer_motor_config.absoluteEncoder.zeroCentered(True) #This puts it in zero-centered mode shouldn't cause an error and should be within the library assuming it was downloaded correctly and you have a fairly recent version of the library
+        steer_motor_config.inverted(steer_invert)
+        steer_motor_config.closedLoopRampRate(constants.DriveConstants.closed_loop_ramp)
+        steer_motor_config.openLoopRampRate(constants.DriveConstants.open_loop_ramp)
+        steer_motor_config.smartCurrentLimit(constants.DriveConstants.azimuth_current_limit)
+        steer_motor_config.setIdleMode(rev.SparkMaxConfig.IdleMode.kBrake)
+        steer_motor_config.closedLoop.pidf(constants.DriveConstants.ob_steer_pid[0], constants.DriveConstants.ob_steer_pid[1], constants.DriveConstants.ob_steer_pid[2], constants.DriveConstants.ob_steer_pid[3])
 
-        # Calculate the turning motor output from the turning PID controller.
-        turnOutput = self.turningPIDController.calculate(
-            self.turningEncoder.getDistance(), desiredState.angle.radians()
-        )
+        self.set_relative_start()
 
-        turnFeedforward = self.turnFeedforward.calculate(
-            self.turningPIDController.getSetpoint().velocity
-        )
+        # apply motor configs
+        self.drive_motor.configure(drive_motor_config, rev.ResetMode.kResetSafeParameters, rev.PersistMode.kPersistParameters)
+        self.steer_motor.configure(steer_motor_config, rev.ResetMode.kResetSafeParameters, rev.PersistMode.kPersistParameters)
 
-        self.driveMotor.setVoltage(driveOutput + driveFeedforward)
-        self.turningMotor.setVoltage(turnOutput + turnFeedforward)
+        #with open("home/lvuser/offsetlog.txt", "a") as log:
+        #    log.writelines(f"Creating SwerveModule with drive CAN {dm_id}, steer CAN {sm_id}, enc CAN {analog_channel}")
+            
+        
+
+
+    def degree_to_steer(self, angle: Rotation2d) -> float:
+        return (angle.degrees() % 360.0) / 360.0
+    
+    def set_desired_state_onboard(self, desired_state: SwerveModuleState):
+        """Set a desired swerve module state for SPARK MAXes."""
+        state = self.optimize_onboard(desired_state)
+
+        if 0 < self.degree_to_steer(state.angle) <= 0.25 and 0.75 <= self.steer_encoder.getPosition() % 1 < 1:
+            wrap_add = 1
+        elif 0 < self.steer_encoder.getPosition() % 1 <= 0.25 and 0.75 <= self.degree_to_steer(state.angle) < 1:
+            wrap_add = -1
+        else:
+            wrap_add = 0
+
+        angle_mod = self.degree_to_steer(state.angle) + math.trunc(self.steer_encoder.getPosition()) + wrap_add
+        self.drive_pid.setReference(state.speed, rev.SparkFlex.ControlType.kVelocity)
+        self.steer_pid.setReference(angle_mod, rev.SparkMax.ControlType.kPosition)
+
+    def reset_encoders(self):
+        """Reset the drive encoder to its zero position."""
+        self.drive_encoder.setPosition(0)
+
+    def set_relative_start(self):
+        """Preset the relative encoder on steering SPARK MAXes."""
+        signed180input = self.absolute_encoder.getPosition() * 360.0
+        if signed180input < 0:
+            signed180input += 360
+
+        self.steer_encoder.setPosition((signed180input / 360) + 5)
+
+    def get_current_draw(self) -> Tuple[float, float]:
+        """Returns a list of the drive and steering motor current draws."""
+        return [self.drive_motor.getOutputCurrent(), self.steer_motor.getOutputCurrent()]
+
+    def get_state_onboard(self) -> SwerveModuleState:
+        """Returns the current swerve module state."""
+        return SwerveModuleState(self.drive_encoder.getVelocity(),
+                                 Rotation2d((self.steer_encoder.getPosition() % 1) * math.pi * 2))
+
+    def get_position_onboard(self) -> SwerveModulePosition:
+        return SwerveModulePosition(self.drive_encoder.getPosition(),
+                                Rotation2d((self.steer_encoder.getPosition() % 1) * math.pi * 2))
+
+    def optimize_onboard(self, desired_state: SwerveModuleState):
+        inverted = False
+        desired_degrees = desired_state.angle.degrees()
+        if desired_degrees < 0:
+            desired_degrees += 360  # converts desired degrees to 360
+
+        current_degrees = (self.steer_encoder.getPosition() % 1) * 360  # converts current to 360
+
+        if 90.0 < abs(current_degrees - desired_degrees) <= 270.0:
+            inverted = True
+            if desired_degrees > 180:
+                desired_degrees -= 180
+            else:
+                desired_degrees += 180
+
+        magnitude = desired_state.speed
+
+        if inverted:
+            magnitude *= -1
+
+        return SwerveModuleState(magnitude, Rotation2d.fromDegrees(desired_degrees))

@@ -18,7 +18,7 @@ class DriveConstants:
     wheel_diameter = 0.1016  # meters
     wheel_circumference = wheel_diameter * math.pi
     drive_gear_ratio = 6.12
-    angle_gear_ratio = 12.8
+    angle_gear_ratio = 21.43
     #Was 21.43
 
     # d_velocity_conversion_factor = 0.0007885761
@@ -80,28 +80,27 @@ class OIConstants:
 
 class ModuleConstants:
 
-    fr_drive_id = 20
+    fr_drive_id = 7
     # Was 8
-    fr_turn_id = 9
-    fr_encoder_id = 2
-    fr_zero_offset = 58.36/360
+    fr_turn_id = 4
+    fr_encoder_id = 4
+    fr_zero_offset = 0/360
 
-    fl_drive_id = 2
-    fl_turn_id = 3
-    fl_encoder_id = 3
-    fl_zero_offset = 171.82/360
+    fl_drive_id = 1
+    fl_turn_id = 2
+    fl_encoder_id = 2
+    fl_zero_offset = 0
 
-    br_drive_id = 18
-    br_turn_id = 7
-    br_encoder_id = 1
-    br_zero_offset = 42.50/360
+    br_drive_id = 8
+    br_turn_id = 16
+    br_encoder_id = 16
+    br_zero_offset = 0/360
 
-
-    bl_drive_id = 4
-    bl_turn_id = 21
+    bl_drive_id = 5
+    bl_turn_id = 3
     # Was 5
-    bl_encoder_id = 0
-    bl_zero_offset = 150.61/360
+    bl_encoder_id = 3
+    bl_zero_offset = 0/360
 
     module_config = ModuleConfig(
         0.0508, 
@@ -115,9 +114,9 @@ class ModuleConstants:
     half_length = 0.3
 
     module_offsets = [
-        Translation2d(half_length,  half_width),   # Front Left
-        Translation2d(half_length, -half_width),   # Front Right
-        Translation2d(-half_length, half_width),   # Back Left
-        Translation2d(-half_length, -half_width),  # Back Right
+        Translation2d(half_length,  -half_width),   # Front Left
+        Translation2d(half_length, half_width),   # Front Right
+        Translation2d(-half_length, -half_width),   # Back Left
+        Translation2d(-half_length, half_width),  # Back Right
     ]
 

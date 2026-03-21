@@ -1,65 +1,67 @@
-#!/usr/bin/env python3
-#
-# Copyright (c) FIRST and other WPILib contributors.
-# Open Source Software; you can modify and/or share it under the terms of
-# the WPILib BSD license file in the root directory of this project.
-#
-
-import wpilib
-import wpimath
-import wpilib.drive
-import wpimath.filter
-import wpimath.controller
-import subsystems.drivesubsystem
+from commands2 import Command, CommandScheduler, TimedCommandRobot
+from subsystems.robotcontainer import RobotContainer
+from wpilib import run, Timer
 
 
-class MyRobot(wpilib.TimedRobot):
+class Robot(TimedCommandRobot):
+    """This class allows the programmer to control what runs in each individual robot operation mode."""
+    m_autonomous_command: Command  # Definition for autonomous command groups used in autonomousInit
+    m_robotcontainer: RobotContainer  # Type-check for robotcontainer class
+    # m_timer = wpilib..timer()
+
     def robotInit(self) -> None:
-        """Robot initialization function"""
-        self.controller = wpilib.XboxController(0)
-        self.swerve = subsystems.drivesubsystem.Drivetrain()
+        """Initialize the robot through the RobotContainer object and prep the default autonomous command (None)"""
+        # CameraServer.launch()
+        self.m_robotcontainer = RobotContainer()
+        self.m_autonomous_command = None
+        self.m_timer = Timer()
+        self.first_run = False
 
-        # Slew rate limiters to make joystick inputs more gentle; 1/3 sec from 0 to 1.
-        self.xspeedLimiter = wpimath.filter.SlewRateLimiter(3)
-        self.yspeedLimiter = wpimath.filter.SlewRateLimiter(3)
-        self.rotLimiter = wpimath.filter.SlewRateLimiter(3)
+
+    def robotPeriodic(self) -> None:
+        """Set the constant robot periodic state (in command based, that's just run the scheduler loop)"""
+        CommandScheduler.getInstance().run()
+
+    def disabledInit(self) -> None:
+        """Nothing is written here yet. Probably will not modify unless something is required for end-of-match."""
+
+    def disabledPeriodic(self) -> None:
+        """This isn't the most useful state to call anything in because you can set commands to run in disabled.
+        So it's not really anything at all right now."""
+
+    def autonomousInit(self) -> None:
+        """Run the auto scheduler if the command was actually input. For the most part, this is a safety call."""
+        if self.m_autonomous_command is not None:
+            self.m_autonomous_command.schedule()
+
 
     def autonomousPeriodic(self) -> None:
-        self.driveWithJoystick(False)
-        self.swerve.updateOdometry()
+        """Empty for now. Handled by command scheduler."""
+        """
+        if (self.m_timer.get() < 2.0) and (self.first_run == False):
+            self.m_robotcontainer.robot_drive.drive_2ok(0, 0.1, 0, True)
+            self.first_run = True
+        elif self.m_timer.get() >= 2.0:
+            self.m_robotcontainer.robot_drive.drive_2ok(0, 0, 0, True)
+        """
+
+    def teleopInit(self) -> None:
+        """Shuts off the auto command if one is being run. Could be altered to allow the command to proceed into
+        teleop mode."""
+        if self.m_autonomous_command:
+            self.m_autonomous_command.cancel()
+        #self.m_robotcontainer.leds.set_state("default")
+        
 
     def teleopPeriodic(self) -> None:
-        self.driveWithJoystick(True)
+        """Nothing relevant here yet, everything's covered by the master scheduler."""
 
-    def driveWithJoystick(self, fieldRelative: bool) -> None:
-        # Get the x speed. We are inverting this because Xbox controllers return
-        # negative values when we push forward.
-        xSpeed = (
-            -self.xspeedLimiter.calculate(
-                wpimath.applyDeadband(self.controller.getLeftY(), 0.02)
-            )
-            * subsystems.drivesubsystem.kMaxSpeed
-        )
+    def testInit(self) -> None:
+        """Reset the scheduler automatically when entering test mode."""
+        CommandScheduler.getInstance().cancelAll()
 
-        # Get the y speed or sideways/strafe speed. We are inverting this because
-        # we want a positive value when we pull to the left. Xbox controllers
-        # return positive values when you pull to the right by default.
-        ySpeed = (
-            -self.yspeedLimiter.calculate(
-                wpimath.applyDeadband(self.controller.getLeftX(), 0.02)
-            )
-            * subsystems.drivesubsystem.kMaxSpeed
-        )
+    def _simulationPeriodic(self) -> None:
+        """Empty for now as well."""
 
-        # Get the rate of angular rotation. We are inverting this because we want a
-        # positive value when we pull to the left (remember, CCW is positive in
-        # mathematics). Xbox controllers return positive values when you pull to
-        # the right by default.
-        rot = (
-            -self.rotLimiter.calculate(
-                wpimath.applyDeadband(self.controller.getRightX(), 0.02)
-            )
-            * subsystems.drivesubsystem.kMaxSpeed
-        )
-
-        self.swerve.drive(xSpeed, ySpeed, rot, fieldRelative, self.getPeriod())
+if __name__ == "__main__":
+    run(Robot)

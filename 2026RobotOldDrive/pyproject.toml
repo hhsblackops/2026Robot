@@ -29,5 +29,6 @@ components = [
 requires = [
     "robotpy-rev",
     "robotpy-navx",
+    "robotpy-pathplannerlib",
 
 ]
