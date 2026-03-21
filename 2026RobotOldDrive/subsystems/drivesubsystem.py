@@ -1,46 +1,47 @@
-from commands2 import SubsystemBase
-from wpimath.geometry import Translation2d, Rotation2d
-from wpimath.kinematics import (
-    ChassisSpeeds,
-    SwerveDrive4Kinematics,
-    SwerveDrive4Odometry,
-)
+#
+# Copyright (c) FIRST and other WPILib contributors.
+# Open Source Software; you can modify and/or share it under the terms of
+# the WPILib BSD license file in the root directory of this project.
+#
 
-from subsystems.swervemodule import SwerveModule
-import navx
+import math
+import wpilib
+import wpimath.geometry
+import wpimath.kinematics
+import swervemodule
+
+kMaxSpeed = 3.0  # 3 meters per second
+kMaxAngularSpeed = math.pi  # 1/2 rotation per second
 
 
-class DriveSubsystem(SubsystemBase):
-    def __init__(self):
-        super().__init__()
+class Drivetrain:
+    """
+    Represents a swerve drive style drivetrain.
+    """
 
-        # Example module CAN IDs
-        self.frontLeft = SwerveModule(1, 2, 0.0)
-        self.frontRight = SwerveModule(3, 4, 0.0)
-        self.backLeft = SwerveModule(5, 6, 0.0)
-        self.backRight = SwerveModule(7, 8, 0.0)
+    def __init__(self) -> None:
+        self.frontLeftLocation = wpimath.geometry.Translation2d(0.381, 0.381)
+        self.frontRightLocation = wpimath.geometry.Translation2d(0.381, -0.381)
+        self.backLeftLocation = wpimath.geometry.Translation2d(-0.381, 0.381)
+        self.backRightLocation = wpimath.geometry.Translation2d(-0.381, -0.381)
 
-        # Robot geometry in meters
-        wheelBase = 0.55   # front-back spacing
-        trackWidth = 0.55  # left-right spacing
+        self.frontLeft = swervemodule.SwerveModule(2, 1, 2, 2, 1, 1)
+        self.frontRight = swervemodule.SwerveModule(4, 7, 4, 4, 7, 7)
+        self.backLeft = swervemodule.SwerveModule(3, 5, 3, 3, 5, 5)
+        self.backRight = swervemodule.SwerveModule(16, 8, 16, 16, 8, 8)
 
-        self.frontLeftLocation = Translation2d(wheelBase / 2.0, trackWidth / 2.0)
-        self.frontRightLocation = Translation2d(wheelBase / 2.0, -trackWidth / 2.0)
-        self.backLeftLocation = Translation2d(-wheelBase / 2.0, trackWidth / 2.0)
-        self.backRightLocation = Translation2d(-wheelBase / 2.0, -trackWidth / 2.0)
+        self.gyro = wpilib.AnalogGyro(0)
 
-        self.kinematics = SwerveDrive4Kinematics(
+        self.kinematics = wpimath.kinematics.SwerveDrive4Kinematics(
             self.frontLeftLocation,
             self.frontRightLocation,
             self.backLeftLocation,
             self.backRightLocation,
         )
 
-        self.gyro = navx.AHRS.create_spi()
-
-        self.odometry = SwerveDrive4Odometry(
+        self.odometry = wpimath.kinematics.SwerveDrive4Odometry(
             self.kinematics,
-            self.getRotation2d(),
+            self.gyro.getRotation2d(),
             (
                 self.frontLeft.getPosition(),
                 self.frontRight.getPosition(),
@@ -49,45 +50,48 @@ class DriveSubsystem(SubsystemBase):
             ),
         )
 
-        self.maxSpeed = 4.0
-        self.maxAngularSpeed = 3.0
+        self.gyro.reset()
 
-    def getRotation2d(self) -> Rotation2d:
-        # You may need to invert this depending on gyro orientation
-        return Rotation2d.fromDegrees(-self.gyro.getAngle())
-
-    def drive(self, xSpeed: float, ySpeed: float, rot: float, fieldRelative: bool):
-        vx = xSpeed * self.maxSpeed
-        vy = ySpeed * self.maxSpeed
-        omega = rot * self.maxAngularSpeed
-
-        if fieldRelative:
-            chassisSpeeds = ChassisSpeeds.fromFieldRelativeSpeeds(
-                vx,
-                vy,
-                omega,
-                self.getRotation2d(),
+    def drive(
+        self,
+        xSpeed: float,
+        ySpeed: float,
+        rot: float,
+        fieldRelative: bool,
+        periodSeconds: float,
+    ) -> None:
+        """
+        Method to drive the robot using joystick info.
+        :param xSpeed: Speed of the robot in the x direction (forward).
+        :param ySpeed: Speed of the robot in the y direction (sideways).
+        :param rot: Angular rate of the robot.
+        :param fieldRelative: Whether the provided x and y speeds are relative to the field.
+        :param periodSeconds: Time
+        """
+        swerveModuleStates = self.kinematics.toSwerveModuleStates(
+            wpimath.kinematics.ChassisSpeeds.discretize(
+                (
+                    wpimath.kinematics.ChassisSpeeds.fromFieldRelativeSpeeds(
+                        xSpeed, ySpeed, rot, self.gyro.getRotation2d()
+                    )
+                    if fieldRelative
+                    else wpimath.kinematics.ChassisSpeeds(xSpeed, ySpeed, rot)
+                ),
+                periodSeconds,
             )
-        else:
-            chassisSpeeds = ChassisSpeeds(vx, vy, omega)
+        )
+        wpimath.kinematics.SwerveDrive4Kinematics.desaturateWheelSpeeds(
+            swerveModuleStates, kMaxSpeed
+        )
+        self.frontLeft.setDesiredState(swerveModuleStates[0])
+        self.frontRight.setDesiredState(swerveModuleStates[1])
+        self.backLeft.setDesiredState(swerveModuleStates[2])
+        self.backRight.setDesiredState(swerveModuleStates[3])
 
-        states = self.kinematics.toSwerveModuleStates(chassisSpeeds)
-        self.kinematics.desaturateWheelSpeeds(states, self.maxSpeed)
-
-        self.frontLeft.setDesiredState(states[0])
-        self.frontRight.setDesiredState(states[1])
-        self.backLeft.setDesiredState(states[2])
-        self.backRight.setDesiredState(states[3])
-
-    def stop(self):
-        self.frontLeft.stop()
-        self.frontRight.stop()
-        self.backLeft.stop()
-        self.backRight.stop()
-
-    def periodic(self):
+    def updateOdometry(self) -> None:
+        """Updates the field relative position of the robot."""
         self.odometry.update(
-            self.getRotation2d(),
+            self.gyro.getRotation2d(),
             (
                 self.frontLeft.getPosition(),
                 self.frontRight.getPosition(),
