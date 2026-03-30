@@ -1,3 +1,4 @@
+
 import math
 from navx import AHRS
 import commands2
@@ -14,7 +15,7 @@ from pathplannerlib.path import PathPlannerPath, PathConstraints, GoalEndState
 from pathplannerlib.logging import PathPlannerLogging
 from helperes.pose_estimator import PoseEstimator
 
-
+'''
 class DriveSubsystem(commands2.Subsystem):
 
     def __init__(self, timer: Timer, pose_estimator: PoseEstimator) -> None:
@@ -426,7 +427,7 @@ class DriveSubsystem(commands2.Subsystem):
         )
 
         return AutoBuilder.followPath(path)
-        '''
+        """
         return FollowPathHolonomic(
             path,
             self.get_pose,
@@ -442,7 +443,7 @@ class DriveSubsystem(commands2.Subsystem):
             self.get_path_flip,
             self
         )
-        '''
+        """
 
     def pathfind(self, target_location: list[float]) -> commands2.Command:
         target_pose = Pose2d(target_location[0], target_location[1], Rotation2d.fromDegrees(target_location[2]))
@@ -455,7 +456,7 @@ class DriveSubsystem(commands2.Subsystem):
             0.0,
             0.0
         )
-        '''
+        """
         return PathfindHolonomic(
             constraints,
             self.get_pose,
@@ -474,7 +475,7 @@ class DriveSubsystem(commands2.Subsystem):
             target_pose=target_pose,
             goal_end_vel=0
         )
-        '''
+        """
 
     def get_field_relative_velocity(self) -> tuple[float, float, float]:
         """Returns the instantaneous velocity of the robot."""
@@ -589,3 +590,4 @@ class DriveSubsystem(commands2.Subsystem):
             SmartDashboard.putNumber("BR Speed", abs(self.m_BR.get_state_onboard().speed))
             SmartDashboard.putData("Snap Controller", self.snap_controller)
             SmartDashboard.putData("CLT Controller", self.clt_controller)
+'''

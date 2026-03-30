@@ -14,8 +14,8 @@ class Robot(TimedCommandRobot):
         # CameraServer.launch()
         self.m_robotcontainer = RobotContainer()
         self.m_autonomous_command = None
-        self.m_timer = Timer()
-        self.first_run = False
+        #self.m_timer = Timer()
+        #self.first_run = False
 
 
     def robotPeriodic(self) -> None:

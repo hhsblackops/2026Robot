@@ -120,3 +120,12 @@ class ModuleConstants:
         Translation2d(-half_length, half_width),  # Back Right
     ]
 
+class LauncherConstants:
+    launch_launch_left_id = 11
+    launch_launch_right_id = 23
+    launch_feed_id = 7
+
+class ClimbConstants:
+    climber_motor_id = 22
+
+

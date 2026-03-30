@@ -1,12 +1,14 @@
 import commands2
 import math
 from commands2 import button
-from subsystems.drivesubsystem import DriveSubsystem
+#from subsystems.drivesubsystem import DriveSubsystem
 #from subsystems.limelight_camera import LimelightCamera
 from wpilib import DriverStation, Timer
 from helperes.custom_hid import CustomHID
 from helperes.pose_estimator import PoseEstimator
 #from commands.turn_to_apriltag import TurnToAprilTag
+from subsystems.launchersubystem import LaunchetyLauncherSubsystem, Shoot
+from subsystems.freaking_feeder import FreakingFeederSubsystem, Feed
 
 class RobotContainer:
     """
@@ -20,14 +22,17 @@ class RobotContainer:
         self.timer = Timer()
         self.timer.start()
         self.pose_estimator = PoseEstimator()
-        self.robot_drive = DriveSubsystem(self.timer, self.pose_estimator)
+        #self.robot_drive = DriveSubsystem(self.timer, self.pose_estimator)
         #self.camera = LimelightCamera("limelight-pickup")
+        self.launcher = LaunchetyLauncherSubsystem()
+        self.feed = FreakingFeederSubsystem()
+
 
         # Setup driver & operator controllers.
         self.driver_controller_raw = CustomHID(0, "xbox")
 
         # Perform setup as normal, unless tuning mode is enabled.
-    
+    '''
         self.robot_drive.setDefaultCommand(commands2.cmd.run(
             lambda: self.robot_drive.drive_2ok(
                 self.driver_controller_raw.get_axis_squared("LY", 0.06) * 5.06,
@@ -36,10 +41,12 @@ class RobotContainer:
                 True
             ), self.robot_drive
         ))
-
+    
         # Setup for all event-trigger commands.
         self.configureTriggersDefault()
+    '''
     
+    '''
     def build_auto_command(self) -> commands2.Command:
         # Example: drive forward for 2 seconds, then stop
         return (
@@ -53,6 +60,7 @@ class RobotContainer:
                 self.robot_drive
             ))
         )
+    '''
     
     def configureTriggersDefault(self) -> None:
         """Used to set up any commands that trigger when a measured event occurs."""
@@ -76,6 +84,7 @@ class RobotContainer:
         #        self.driver_controller_raw.refine_trigger("R", 0.05, 0.8, 0.3)), self.robot_drive))
 
         # Press any direction on the D-pad to enable PID snap to that equivalent angle based on field orientation
+        '''
         button.Trigger(lambda: self.driver_controller_raw.get_d_pad_pull("N")).toggleOnTrue(
             commands2.cmd.run(lambda: self.robot_drive.snap_drive(
                 self.driver_controller_raw.get_axis_squared("LY", 0.06) * 5.06,
@@ -100,6 +109,7 @@ class RobotContainer:
                 self.driver_controller_raw.get_axis_squared("LX", 0.06) * 5.06,
                 300
             ), self.robot_drive))
+        '''
         """
         button.Trigger(lambda: self.driver_controller_raw.get_button("A")).whileTrue(
             x = self.camera.getX()
@@ -129,4 +139,22 @@ class RobotContainer:
         # Or: face ONLY tag 7
         button.Trigger(lambda: self.driver_controller_raw.get_button("Y")).whileTrue(
             TurnToAprilTag(self.robot_drive, self.camera, max_tx_deg_for_finish=1.0, target_tag_id=7))
+        """
+
+        
+        button.Trigger(lambda: self.driver_controller_raw.get_button("A")).whileTrue(
+            Shoot(self.launcher, 0.6))
+        
+        
+        """
+        islaunching = button.Trigger(lambda: self.driver_controller_raw.get_button("A"))
+
+        if islaunching == True:
+            while True:
+                Shoot(self.launcher, .6)
+        if islaunching == True:
+            commands2.WaitCommand(1.0)
+            while True:
+                Feed(self.feed, .3)
+
         """

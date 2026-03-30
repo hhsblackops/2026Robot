@@ -7,7 +7,12 @@ from wpimath.geometry import Rotation2d
 from wpimath.kinematics import SwerveModulePosition, SwerveModuleState
 import constants
 from typing import Tuple
+from pathplannerlib.auto import AutoBuilder
+from pathplannerlib.controller import PPHolonomicDriveController
+from pathplannerlib.config import RobotConfig, PIDConstants
+from wpilib import DriverStation
 
+'''
 class SwerveModule:
     
     def __init__(self, dm_id: int, sm_id: int, analog_channel: int, steer_offset: float, drive_invert: bool, steer_invert: bool):
@@ -32,12 +37,12 @@ class SwerveModule:
         self.drive_pid = self.drive_motor.getClosedLoopController()
         self.steer_pid = self.steer_motor.getClosedLoopController()
 
-        '''
+        """
         to adjust the configurations of a motor controller, you can no longer
         just pass them to to motor controller itself, you must create a seperate
         instance of a config, adjust the configs and then apply them using
         .configure() This is what happens below
-        '''
+        """
 
         # create motor configs
         drive_motor_config = rev.SparkFlexConfig()
@@ -73,7 +78,30 @@ class SwerveModule:
         #with open("home/lvuser/offsetlog.txt", "a") as log:
         #    log.writelines(f"Creating SwerveModule with drive CAN {dm_id}, steer CAN {sm_id}, enc CAN {analog_channel}")
             
-        
+         # Load the RobotConfig from the GUI settings. You should probably
+        # store this in your Constants file
+        config = RobotConfig.fromGUISettings()
+
+        # Configure the AutoBuilder last
+        AutoBuilder.configure(
+            self.getPose, # Robot pose supplier
+            self.resetPose, # Method to reset odometry (will be called if your auto has a starting pose)
+            self.getRobotRelativeSpeeds, # ChassisSpeeds supplier. MUST BE ROBOT RELATIVE
+            lambda speeds, feedforwards: self.driveRobotRelative(speeds), # Method that will drive the robot given ROBOT RELATIVE ChassisSpeeds. Also outputs individual module feedforwards
+            PPHolonomicDriveController( # PPHolonomicController is the built in path following controller for holonomic drive trains
+                PIDConstants(5.0, 0.0, 0.0), # Translation PID constants
+                PIDConstants(5.0, 0.0, 0.0) # Rotation PID constants
+            ),
+            config, # The robot configuration
+            self.shouldFlipPath, # Supplier to control path flipping based on alliance color
+            self # Reference to this subsystem to set requirements
+        )
+
+        def shouldFlipPath():
+            # Boolean supplier that controls when the path will be mirrored for the red alliance
+            # This will flip the path being followed to the red side of the field.
+            # THE ORIGIN WILL REMAIN ON THE BLUE SIDE
+            return DriverStation.getAlliance() == DriverStation.Alliance.kRed
 
 
     def degree_to_steer(self, angle: Rotation2d) -> float:
@@ -140,3 +168,4 @@ class SwerveModule:
             magnitude *= -1
 
         return SwerveModuleState(magnitude, Rotation2d.fromDegrees(desired_degrees))
+'''
