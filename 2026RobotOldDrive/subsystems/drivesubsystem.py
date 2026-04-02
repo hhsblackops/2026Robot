@@ -15,7 +15,7 @@ from pathplannerlib.path import PathPlannerPath, PathConstraints, GoalEndState
 from pathplannerlib.logging import PathPlannerLogging
 from helperes.pose_estimator import PoseEstimator
 
-'''
+
 class DriveSubsystem(commands2.Subsystem):
 
     def __init__(self, timer: Timer, pose_estimator: PoseEstimator) -> None:
@@ -161,7 +161,26 @@ class DriveSubsystem(commands2.Subsystem):
         # self.m_BL.set_desired_state_onboard(swerve_module_states[2])
         # self.m_BR.set_desired_state_onboard(swerve_module_states[3])
         self.clt_target = self.get_heading_odo().degrees()
+    
+    """
+    def get_average_drive_distance(self) -> float:
+        '''Average distance traveled by all 4 swerve modules.'''
+        fl = abs(self.m_FL.get_position_onboard().distance)
+        fr = abs(self.m_FR.get_position_onboard().distance)
+        bl = abs(self.m_BL.get_position_onboard().distance)
+        br = abs(self.m_BR.get_position_onboard().distance)
+        return (fl + fr + bl + br) / 4.0
 
+
+    def get_forward_distance(self) -> float:
+        '''Signed average distance for simple straight driving.'''
+        fl = self.m_FL.get_position_onboard().distance
+        fr = self.m_FR.get_position_onboard().distance
+        bl = self.m_BL.get_position_onboard().distance
+        br = self.m_BR.get_position_onboard().distance
+        return (fl + fr + bl + br) / 4.0
+    """
+        
     def drive_2ok(self, x_speed: float, y_speed: float, rot: float, field_relative: bool) -> None:
         """
         Drive the robot with loop time variance correction.
@@ -562,6 +581,9 @@ class DriveSubsystem(commands2.Subsystem):
         self.omega_old = self.omega_new
         self.loop_time = self.timer.get()
 
+        #Console output for testing :)
+        SmartDashboard.putNumber("Average Drive Distance", self.get_average_drive_distance())
+
         # Perform any low time priority tasks.
         if self.timer.get() - 0.5 > self.period_update_time:
             # Check if the robot's alliance is the same as it was on startup.
@@ -590,4 +612,3 @@ class DriveSubsystem(commands2.Subsystem):
             SmartDashboard.putNumber("BR Speed", abs(self.m_BR.get_state_onboard().speed))
             SmartDashboard.putData("Snap Controller", self.snap_controller)
             SmartDashboard.putData("CLT Controller", self.clt_controller)
-'''

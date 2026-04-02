@@ -40,12 +40,15 @@ class LimelightCamera(Subsystem):
     def getPipeline(self) -> int:
         return int(self.pipelineIndex.get(-1))
 
+    # Gets how much area of the camera the target takes up
     def getA(self) -> float:
         return self.ta.get()
 
+    # Gets how far left/right the target is
     def getX(self) -> float:
         return self.tx.get()
 
+    # Gets how far up/down the target is
     def getY(self) -> float:
         return self.ty.get()
 

@@ -7,8 +7,11 @@ from wpilib import DriverStation, Timer
 from helperes.custom_hid import CustomHID
 from helperes.pose_estimator import PoseEstimator
 #from commands.turn_to_apriltag import TurnToAprilTag
-from subsystems.launchersubystem import LaunchetyLauncherSubsystem, Shoot
-from subsystems.freaking_feeder import FreakingFeederSubsystem, Feed
+from subsystems.launchersubystem import LaunchetyLauncherSubsystem
+from subsystems.launchersubystem import Shoot
+from subsystems.freaking_feeder import FreakingFeederSubsystem
+from subsystems.freaking_feeder import Feed
+
 
 class RobotContainer:
     """
@@ -32,7 +35,7 @@ class RobotContainer:
         self.driver_controller_raw = CustomHID(0, "xbox")
 
         # Perform setup as normal, unless tuning mode is enabled.
-    '''
+        '''
         self.robot_drive.setDefaultCommand(commands2.cmd.run(
             lambda: self.robot_drive.drive_2ok(
                 self.driver_controller_raw.get_axis_squared("LY", 0.06) * 5.06,
@@ -41,10 +44,10 @@ class RobotContainer:
                 True
             ), self.robot_drive
         ))
-    
+        '''
         # Setup for all event-trigger commands.
         self.configureTriggersDefault()
-    '''
+    
     
     '''
     def build_auto_command(self) -> commands2.Command:
@@ -64,10 +67,12 @@ class RobotContainer:
     
     def configureTriggersDefault(self) -> None:
         """Used to set up any commands that trigger when a measured event occurs."""
+        '''
         button.Trigger(lambda: DriverStation.isTeleopEnabled()).onTrue(
             commands2.cmd.runOnce(lambda: self.robot_drive.set_alliance(), self.robot_drive))
         button.Trigger(lambda: DriverStation.isDSAttached()).onTrue(
             commands2.cmd.runOnce(lambda: self.robot_drive.set_alliance(), self.robot_drive))
+        '''
 
         # Hold for Parking Brake.
         # button.Trigger(lambda: self.driver_controller_raw.get_trigger("L", 0.05)).whileTrue(
@@ -143,18 +148,26 @@ class RobotContainer:
 
         
         button.Trigger(lambda: self.driver_controller_raw.get_button("A")).whileTrue(
-            Shoot(self.launcher, 0.6))
+            
+            Feed(self.feed, -0.3)
+        )
+        
+        button.Trigger(lambda: self.driver_controller_raw.get_button("A")).whileTrue(
+            Shoot(self.launcher, -0.6)
+        )
         
         
-        """
+        '''
         islaunching = button.Trigger(lambda: self.driver_controller_raw.get_button("A"))
 
         if islaunching == True:
             while True:
                 Shoot(self.launcher, .6)
+        
         if islaunching == True:
             commands2.WaitCommand(1.0)
             while True:
                 Feed(self.feed, .3)
+        '''
 
-        """
+        

@@ -26,7 +26,7 @@ class Feed(commands2.Command):
     def initialize (self):
 
         print("Launching...")
-        self.feed.set_feed_speed(self.speed) 
+        self.feed.set_speed(self.speed) 
 
     def end(self, interrupted: bool):
 

@@ -12,7 +12,7 @@ from pathplannerlib.controller import PPHolonomicDriveController
 from pathplannerlib.config import RobotConfig, PIDConstants
 from wpilib import DriverStation
 
-'''
+
 class SwerveModule:
     
     def __init__(self, dm_id: int, sm_id: int, analog_channel: int, steer_offset: float, drive_invert: bool, steer_invert: bool):
@@ -76,7 +76,7 @@ class SwerveModule:
         self.steer_motor.configure(steer_motor_config, rev.ResetMode.kResetSafeParameters, rev.PersistMode.kPersistParameters)
 
         #with open("home/lvuser/offsetlog.txt", "a") as log:
-        #    log.writelines(f"Creating SwerveModule with drive CAN {dm_id}, steer CAN {sm_id}, enc CAN {analog_channel}")
+        #    log.writelines(f"Creating SwerveModule with drive CAN {did}, steer CAN {sm_id}, enc CAN {analog_channel}")
             
          # Load the RobotConfig from the GUI settings. You should probably
         # store this in your Constants file
@@ -168,4 +168,3 @@ class SwerveModule:
             magnitude *= -1
 
         return SwerveModuleState(magnitude, Rotation2d.fromDegrees(desired_degrees))
-'''
