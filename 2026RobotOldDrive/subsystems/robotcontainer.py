@@ -13,6 +13,7 @@ from subsystems.launchersubystem import Shoot
 from subsystems.freaking_feeder import FreakingFeederSubsystem
 from subsystems.freaking_feeder import Feed
 from subsystems.incredibleIntake import IncredibleIntakeSubsystem, Intake
+from subsystems.drawer import IntakeDrawerSubsystem, Rollout
 
 
 class RobotContainer:
@@ -32,6 +33,7 @@ class RobotContainer:
         self.launcher = LaunchetyLauncherSubsystem()
         self.feed = FreakingFeederSubsystem()
         self.intake = IncredibleIntakeSubsystem()
+        self.drawer = IntakeDrawerSubsystem()
 
 
         # Setup driver & operator controllers.
@@ -155,8 +157,7 @@ class RobotContainer:
         """
 
         
-        button.Trigger(lambda: self.driver_controller_raw.get_button("A")).whileTrue(
-            
+        button.Trigger(lambda: self.driver_controller_raw.get_button("A")).whileTrue(    
             Feed(self.feed, -0.3)
         )
         
@@ -166,6 +167,10 @@ class RobotContainer:
         
         button.Trigger(lambda: self.driver_controller_raw.get_button("B")).whileTrue(
             Intake(self.intake, 0.5)
+        )
+
+        button.Trigger(lambda: self.driver_controller_raw.get_button("X")).onTrue(
+            Rollout(self.drawer, 0.3).withTimeout(0.5)
         )
         
         '''

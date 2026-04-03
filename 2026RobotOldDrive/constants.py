@@ -80,23 +80,23 @@ class OIConstants:
 
 class ModuleConstants:
 
-    fr_drive_id = 7
+    fr_drive_id = 5
     # Was 8
     fr_turn_id = 4
     fr_encoder_id = 4
     fr_zero_offset = 0/360
 
-    fl_drive_id = 1
+    fl_drive_id = 3
     fl_turn_id = 2
     fl_encoder_id = 2
-    fl_zero_offset = 0
+    fl_zero_offset = 0/360
 
-    br_drive_id = 8
+    br_drive_id = 7
     br_turn_id = 16
     br_encoder_id = 16
     br_zero_offset = 0/360
 
-    bl_drive_id = 5
+    bl_drive_id = 9
     bl_turn_id = 3
     # Was 5
     bl_encoder_id = 3
@@ -121,14 +121,16 @@ class ModuleConstants:
     ]
 
 class LauncherConstants:
-    launch_launch_left_id = 11
-    launch_launch_right_id = 23
-    launch_feed_id = 7
+    launch_launch_left_id = 1
+    launch_launch_right_id = 2
+    launch_feed_id = 11
 
 class ClimbConstants:
     climber_motor_id = 22
 
 class IntakeConstants:
-    intake_id = 24
+    intake_id = 12
+    ldrawer_id = 13
+    rdrawer_id = 14
 
 
