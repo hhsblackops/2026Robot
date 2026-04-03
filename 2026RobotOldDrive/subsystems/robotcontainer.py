@@ -3,6 +3,7 @@ import math
 from commands2 import button
 #from subsystems.drivesubsystem import DriveSubsystem
 #from subsystems.limelight_camera import LimelightCamera
+from pathplannerlib.auto import PathPlannerAuto
 from wpilib import DriverStation, Timer
 from helperes.custom_hid import CustomHID
 from helperes.pose_estimator import PoseEstimator
@@ -11,6 +12,7 @@ from subsystems.launchersubystem import LaunchetyLauncherSubsystem
 from subsystems.launchersubystem import Shoot
 from subsystems.freaking_feeder import FreakingFeederSubsystem
 from subsystems.freaking_feeder import Feed
+from subsystems.incredibleIntake import IncredibleIntakeSubsystem, Intake
 
 
 class RobotContainer:
@@ -29,6 +31,7 @@ class RobotContainer:
         #self.camera = LimelightCamera("limelight-pickup")
         self.launcher = LaunchetyLauncherSubsystem()
         self.feed = FreakingFeederSubsystem()
+        self.intake = IncredibleIntakeSubsystem()
 
 
         # Setup driver & operator controllers.
@@ -64,7 +67,11 @@ class RobotContainer:
             ))
         )
     
-    
+    def getAutonomousCommand():
+        # This method loads the auto when it is called, however, it is recommended
+        # to first load your paths/autos when code starts, then return the
+        # pre-loaded auto/path
+        return PathPlannerAuto('Example Path')
     
     def configureTriggersDefault(self) -> None:
         """Used to set up any commands that trigger when a measured event occurs."""
@@ -154,9 +161,12 @@ class RobotContainer:
         )
         
         button.Trigger(lambda: self.driver_controller_raw.get_button("A")).whileTrue(
-            Shoot(self.launcher, -0.6)
+            Shoot(self.launcher, 0.3)
         )
         
+        button.Trigger(lambda: self.driver_controller_raw.get_button("B")).whileTrue(
+            Intake(self.intake, 0.5)
+        )
         
         '''
         islaunching = button.Trigger(lambda: self.driver_controller_raw.get_button("A"))

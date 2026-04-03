@@ -128,4 +128,7 @@ class LauncherConstants:
 class ClimbConstants:
     climber_motor_id = 22
 
+class IntakeConstants:
+    intake_id = 24
+
 

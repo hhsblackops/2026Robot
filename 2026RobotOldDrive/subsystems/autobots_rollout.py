@@ -1,3 +1,4 @@
+"""
 import commands2
 from commands2 import cmd
 
@@ -59,3 +60,4 @@ def strafe_right_distance_command(drive, speed: float = 0.5, distance: float = 1
 
 class testing_autonomou(auto_forward, auto_backward, auto_strafe_left, auto_strafe_right, auto_stop):
     auto_forward()
+"""
