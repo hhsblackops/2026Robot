@@ -159,12 +159,12 @@ class RobotContainer:
         """
 
         
-        button.Trigger(lambda: self.driver_controller_raw.get_button("A")).whileTrue(    
-            Feed(self.feed, -0.3)
+        button.Trigger(lambda: self.driver_controller_raw.get_button("Y")).whileTrue(    
+            Feed(self.feed, -2.0)
         )
         
         button.Trigger(lambda: self.driver_controller_raw.get_button("A")).whileTrue(
-            Shoot(self.launcher, 0.3)
+            Shoot(self.launcher, 0.5)
         )
         
         button.Trigger(lambda: self.driver_controller_raw.get_button("B")).whileTrue(
@@ -175,7 +175,7 @@ class RobotContainer:
             Rollout(self.drawer, 0.3).withTimeout(0.5)
         )
 
-        button.Trigger(lambda: self.driver_controller_raw.get_button("Y")).onTrue(
+        button.Trigger(lambda: self.driver_controller_raw.get_button("RB")).onTrue(
             Aim(self.aim, 0.3).withTimeout(0.2)
         )
         
