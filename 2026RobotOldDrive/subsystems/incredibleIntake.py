@@ -25,12 +25,12 @@ class Intake(commands2.Command):
 
     def initialize (self):
 
-        print("Launching...")
+        print("Intaking...")
         self.intake.set_speed(self.speed) 
 
     def end(self, interrupted: bool):
 
-        print("Stopping motors...")
+        print("Stopping Intake...")
         self.intake.stop()
 
     def isFinished(self):

@@ -25,12 +25,12 @@ class Feed(commands2.Command):
 
     def initialize (self):
 
-        print("Launching...")
+        print("Feeding...")
         self.feed.set_speed(self.speed) 
 
     def end(self, interrupted: bool):
 
-        print("Stopping motors...")
+        print("Stopping Feed...")
         self.feed.stop()
 
     def isFinished(self):

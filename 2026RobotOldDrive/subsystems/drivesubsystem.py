@@ -162,7 +162,7 @@ class DriveSubsystem(commands2.Subsystem):
         # self.m_BR.set_desired_state_onboard(swerve_module_states[3])
         self.clt_target = self.get_heading_odo().degrees()
     
-    """
+    
     def get_average_drive_distance(self) -> float:
         '''Average distance traveled by all 4 swerve modules.'''
         fl = abs(self.m_FL.get_position_onboard().distance)
@@ -179,7 +179,7 @@ class DriveSubsystem(commands2.Subsystem):
         bl = self.m_BL.get_position_onboard().distance
         br = self.m_BR.get_position_onboard().distance
         return (fl + fr + bl + br) / 4.0
-    """
+    
         
     def drive_2ok(self, x_speed: float, y_speed: float, rot: float, field_relative: bool) -> None:
         """
@@ -581,9 +581,12 @@ class DriveSubsystem(commands2.Subsystem):
         self.omega_old = self.omega_new
         self.loop_time = self.timer.get()
 
+
+        """
         #Console output for testing :)
         SmartDashboard.putNumber("Average Drive Distance", self.get_average_drive_distance())
-
+        """
+        
         # Perform any low time priority tasks.
         if self.timer.get() - 0.5 > self.period_update_time:
             # Check if the robot's alliance is the same as it was on startup.

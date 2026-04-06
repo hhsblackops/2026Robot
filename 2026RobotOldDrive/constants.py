@@ -31,10 +31,10 @@ class DriveConstants:
     # kMaxAngularSpeedTeleop = kMaxAngularSpeed * 1.75
     kGyroReversed = False
 
-    m_FL_location = Translation2d(0.52705 / 2, -0.52705 / 2)
-    m_FR_location = Translation2d(0.52705 / 2, 0.52705 / 2)
-    m_BL_location = Translation2d(-0.52705 / 2, -0.52705 / 2)
-    m_BR_location = Translation2d(-0.52705 / 2, 0.52705 / 2)
+    m_FL_location = Translation2d(0.52705 / 2, 0.52705 / 2)
+    m_FR_location = Translation2d(0.52705 / 2, -0.52705 / 2)
+    m_BL_location = Translation2d(-0.52705 / 2, 0.52705 / 2)
+    m_BR_location = Translation2d(-0.52705 / 2, -0.52705 / 2)
     m_kinematics = SwerveDrive4Kinematics(m_FL_location, m_FR_location, m_BL_location, m_BR_location)
 
     snap_controller_PID = [0.051, 0, 0]  # 0.01
@@ -80,26 +80,26 @@ class OIConstants:
 
 class ModuleConstants:
 
-    fr_drive_id = 5
+    fr_drive_id = 6
     # Was 8
-    fr_turn_id = 4
-    fr_encoder_id = 4
+    fr_turn_id = 5
+    fr_encoder_id = 6
     fr_zero_offset = 0/360
 
-    fl_drive_id = 3
-    fl_turn_id = 2
-    fl_encoder_id = 2
+    fl_drive_id = 4
+    fl_turn_id = 3
+    fl_encoder_id = 4
     fl_zero_offset = 0/360
 
-    br_drive_id = 7
-    br_turn_id = 16
-    br_encoder_id = 16
+    br_drive_id = 8
+    br_turn_id = 7
+    br_encoder_id = 8
     br_zero_offset = 0/360
 
-    bl_drive_id = 9
-    bl_turn_id = 3
+    bl_drive_id = 10
+    bl_turn_id = 9
     # Was 5
-    bl_encoder_id = 3
+    bl_encoder_id = 10
     bl_zero_offset = 0/360
 
     module_config = ModuleConfig(
@@ -114,16 +114,17 @@ class ModuleConstants:
     half_length = 0.3
 
     module_offsets = [
-        Translation2d(half_length,  -half_width),   # Front Left
-        Translation2d(half_length, half_width),   # Front Right
-        Translation2d(-half_length, -half_width),   # Back Left
-        Translation2d(-half_length, half_width),  # Back Right
+        Translation2d(half_length,  half_width),   # Front Left
+        Translation2d(half_length, -half_width),   # Front Right
+        Translation2d(-half_length, half_width),   # Back Left
+        Translation2d(-half_length, -half_width),  # Back Right
     ]
 
 class LauncherConstants:
-    launch_launch_left_id = 1
+    launch_launch_left_id = 20
     launch_launch_right_id = 2
     launch_feed_id = 11
+    launch_aim_id = 14
 
 class ClimbConstants:
     climber_motor_id = 22
@@ -131,6 +132,5 @@ class ClimbConstants:
 class IntakeConstants:
     intake_id = 12
     ldrawer_id = 13
-    rdrawer_id = 14
 
 

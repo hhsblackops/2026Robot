@@ -1,7 +1,7 @@
 
 import rev
 import math
-
+from helperes.pose_estimator import PoseEstimator
 from wpilib import AnalogEncoder
 from wpimath.geometry import Rotation2d
 from wpimath.kinematics import SwerveModulePosition, SwerveModuleState
@@ -11,7 +11,6 @@ from pathplannerlib.auto import AutoBuilder
 from pathplannerlib.controller import PPHolonomicDriveController
 from pathplannerlib.config import RobotConfig, PIDConstants
 from wpilib import DriverStation
-
 
 class SwerveModule:
     
@@ -78,11 +77,16 @@ class SwerveModule:
         #with open("home/lvuser/offsetlog.txt", "a") as log:
         #    log.writelines(f"Creating SwerveModule with drive CAN {did}, steer CAN {sm_id}, enc CAN {analog_channel}")
             
-         # Load the RobotConfig from the GUI settings. You should probably
+        # Load the RobotConfig from the GUI settings. You should probably
         # store this in your Constants file
+        
+        """
+
+        THIS IS MEANT FOR PATHPLANNER, BUT I NEED TO SORT OUT SOME BUGS WITH IT
+
         config = RobotConfig.fromGUISettings()
 
-        # Configure the AutoBuilder last
+    # Configure the AutoBuilder last
         AutoBuilder.configure(
             self.getPose, # Robot pose supplier
             self.resetPose, # Method to reset odometry (will be called if your auto has a starting pose)
@@ -96,13 +100,13 @@ class SwerveModule:
             self.shouldFlipPath, # Supplier to control path flipping based on alliance color
             self # Reference to this subsystem to set requirements
         )
+        """
 
-        def shouldFlipPath():
-            # Boolean supplier that controls when the path will be mirrored for the red alliance
-            # This will flip the path being followed to the red side of the field.
-            # THE ORIGIN WILL REMAIN ON THE BLUE SIDE
-            return DriverStation.getAlliance() == DriverStation.Alliance.kRed
-
+    def shouldFlipPath():
+        # Boolean supplier that controls when the path will be mirrored for the red alliance
+        # This will flip the path being followed to the red side of the field.
+        # THE ORIGIN WILL REMAIN ON THE BLUE SIDE
+        return DriverStation.getAlliance() == DriverStation.Alliance.kRed
 
     def degree_to_steer(self, angle: Rotation2d) -> float:
         return (angle.degrees() % 360.0) / 360.0
@@ -168,3 +172,5 @@ class SwerveModule:
             magnitude *= -1
 
         return SwerveModuleState(magnitude, Rotation2d.fromDegrees(desired_degrees))
+    
+    

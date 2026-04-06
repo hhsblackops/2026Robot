@@ -1,7 +1,7 @@
 import commands2
 import math
 from commands2 import button
-#from subsystems.drivesubsystem import DriveSubsystem
+from subsystems.drivesubsystem import DriveSubsystem
 #from subsystems.limelight_camera import LimelightCamera
 from pathplannerlib.auto import PathPlannerAuto
 from wpilib import DriverStation, Timer
@@ -14,6 +14,7 @@ from subsystems.freaking_feeder import FreakingFeederSubsystem
 from subsystems.freaking_feeder import Feed
 from subsystems.incredibleIntake import IncredibleIntakeSubsystem, Intake
 from subsystems.drawer import IntakeDrawerSubsystem, Rollout
+from subsystems.launcherAim import LauncherAimSubsystem, Aim
 
 
 class RobotContainer:
@@ -28,12 +29,13 @@ class RobotContainer:
         self.timer = Timer()
         self.timer.start()
         self.pose_estimator = PoseEstimator()
-        #self.robot_drive = DriveSubsystem(self.timer, self.pose_estimator)
+        self.robot_drive = DriveSubsystem(self.timer, self.pose_estimator)
         #self.camera = LimelightCamera("limelight-pickup")
         self.launcher = LaunchetyLauncherSubsystem()
         self.feed = FreakingFeederSubsystem()
         self.intake = IncredibleIntakeSubsystem()
         self.drawer = IntakeDrawerSubsystem()
+        self.aim = LauncherAimSubsystem()
 
 
         # Setup driver & operator controllers.
@@ -171,6 +173,10 @@ class RobotContainer:
 
         button.Trigger(lambda: self.driver_controller_raw.get_button("X")).onTrue(
             Rollout(self.drawer, 0.3).withTimeout(0.5)
+        )
+
+        button.Trigger(lambda: self.driver_controller_raw.get_button("Y")).onTrue(
+            Aim(self.aim, 0.3).withTimeout(0.2)
         )
         
         '''
