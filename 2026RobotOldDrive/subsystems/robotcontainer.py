@@ -158,25 +158,37 @@ class RobotContainer:
             TurnToAprilTag(self.robot_drive, self.camera, max_tx_deg_for_finish=1.0, target_tag_id=7))
         """
 
-        
-        button.Trigger(lambda: self.driver_controller_raw.get_button("Y")).whileTrue(    
+        # Move balls up to launcher with RB
+        button.Trigger(lambda: self.driver_controller_raw.get_button("RB")).whileTrue(    
             Feed(self.feed, -2.0)
         )
         
-        button.Trigger(lambda: self.driver_controller_raw.get_button("A")).whileTrue(
+        # Launch balls out of main drum with LB
+        button.Trigger(lambda: self.driver_controller_raw.get_button("LB")).whileTrue(
             Shoot(self.launcher, 0.5)
         )
         
-        button.Trigger(lambda: self.driver_controller_raw.get_button("B")).whileTrue(
+        # Intake Balls at the back with X
+        button.Trigger(lambda: self.driver_controller_raw.get_button("X")).whileTrue(
             Intake(self.intake, 0.5)
         )
 
-        button.Trigger(lambda: self.driver_controller_raw.get_button("X")).onTrue(
-            Rollout(self.drawer, 0.3).withTimeout(0.5)
+        # Make Drawer Roll Out with Y
+        button.Trigger(lambda: self.driver_controller_raw.get_button("Y")).onTrue(
+            Rollout(self.drawer, 0.3).withTimeout(0.3)
         )
 
-        button.Trigger(lambda: self.driver_controller_raw.get_button("RB")).onTrue(
-            Aim(self.aim, 0.3).withTimeout(0.2)
+        # Aim Up with Up on the D-Pad
+        button.Trigger(lambda: self.driver_controller_raw.get_button("N")).onTrue(
+            Aim(self.aim, 0.3).withTimeout(0.1),
+            Aim(self.aim, 0.05)
+        )
+
+        # Aim Down with Down on the D-Pad
+        # Aim Up with Up on the D-Pad
+        button.Trigger(lambda: self.driver_controller_raw.get_button("N")).onTrue(
+            Aim(self.aim, -0.3).withTimeout(0.1),
+            Aim(self.aim, 0.05)
         )
         
         '''
