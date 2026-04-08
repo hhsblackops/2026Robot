@@ -18,6 +18,7 @@ class LauncherAimSubsystem(commands2.Subsystem):
         
         self.ld.stopMotor()
 
+
 class Aim(commands2.Command):
     def __init__(self, aim: 'Aim', speed: float = 0.3):
         super().__init__()

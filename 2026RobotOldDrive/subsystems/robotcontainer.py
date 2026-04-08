@@ -101,6 +101,7 @@ class RobotContainer:
         #        self.driver_controller_raw.refine_trigger("R", 0.05, 0.8, 0.3)), self.robot_drive))
 
         # Press any direction on the D-pad to enable PID snap to that equivalent angle based on field orientation
+
         '''
         button.Trigger(lambda: self.driver_controller_raw.get_d_pad_pull("N")).toggleOnTrue(
             commands2.cmd.run(lambda: self.robot_drive.snap_drive(
@@ -178,17 +179,18 @@ class RobotContainer:
             Rollout(self.drawer, 0.3).withTimeout(0.3)
         )
 
-        # Aim Up with Up on the D-Pad
-        button.Trigger(lambda: self.driver_controller_raw.get_button("N")).onTrue(
-            Aim(self.aim, 0.3).withTimeout(0.1),
-            Aim(self.aim, 0.05)
+        # Make Drawer Roll In with B
+        button.Trigger(lambda: self.driver_controller_raw.get_button("B")).onTrue(
+            Rollout(self.drawer, -0.3).withTimeout(0.3)
         )
+        
+        button.Trigger(lambda: self.driver_controller_raw.get_d_pad_pull("N")).onTrue(
+            Aim(self.aim, 0.3).withTimeout(0.25)
+        )      
 
         # Aim Down with Down on the D-Pad
-        # Aim Up with Up on the D-Pad
-        button.Trigger(lambda: self.driver_controller_raw.get_button("N")).onTrue(
-            Aim(self.aim, -0.3).withTimeout(0.1),
-            Aim(self.aim, 0.05)
+        button.Trigger(lambda: self.driver_controller_raw.get_d_pad_pull("S")).onTrue(
+            Aim(self.aim, -0.2).withTimeout(0.3)
         )
         
         '''
