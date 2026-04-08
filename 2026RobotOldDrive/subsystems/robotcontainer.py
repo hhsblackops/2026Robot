@@ -38,6 +38,7 @@ class RobotContainer:
         self.aim = LauncherAimSubsystem()
 
 
+
         # Setup driver & operator controllers.
         self.driver_controller_raw = CustomHID(0, "xbox")
 
@@ -45,13 +46,17 @@ class RobotContainer:
         
         self.robot_drive.setDefaultCommand(commands2.cmd.run(
             lambda: self.robot_drive.drive_2ok(
-                self.driver_controller_raw.get_axis_squared("LY", 0.06) * 5.06,
+                self.driver_controller_raw.get_axis_squared("LY", 0.06) * -5.06,
                 self.driver_controller_raw.get_axis_squared("LX", 0.06) * 5.06,
                 self.driver_controller_raw.get_axis_squared("RX", 0.06) * (7 * 2 * math.pi),
                 True
             ), self.robot_drive
         ))
         
+
+        # Add a flag to track the drawer state
+        self.drawer_locked = False
+
         # Setup for all event-trigger commands.
         self.configureTriggersDefault()
     
@@ -165,33 +170,53 @@ class RobotContainer:
         )
         
         # Launch balls out of main drum with LB
-        button.Trigger(lambda: self.driver_controller_raw.get_button("LB")).whileTrue(
+        button.Trigger(lambda: self.driver_controller_raw.get_trigger("R", 0.1)).whileTrue(
             Shoot(self.launcher, 0.5)
         )
         
         # Intake Balls at the back with X
         button.Trigger(lambda: self.driver_controller_raw.get_button("X")).whileTrue(
-            Intake(self.intake, 0.5)
+            Intake(self.intake, 0.9)
         )
 
-        # Make Drawer Roll Out with Y
-        button.Trigger(lambda: self.driver_controller_raw.get_button("Y")).onTrue(
-            Rollout(self.drawer, 0.3).withTimeout(0.3)
+        # Make Drawer Roll Out with Y (only if not locked)
+        button.Trigger(lambda: self.driver_controller_raw.get_button("Y") and not self.drawer_locked).onTrue(
+            commands2.cmd.runOnce(self.roll_out_drawer, self.drawer)
         )
 
-        # Make Drawer Roll In with B
+        # Make Drawer Roll In with A (unlock after rolling in)
+        button.Trigger(lambda: self.driver_controller_raw.get_button("A") and self.drawer_locked).onTrue(
+            commands2.cmd.runOnce(self.roll_in_drawer, self.drawer)
+        )
+
+        # Make Drawer Come in a little bit at a time with B
         button.Trigger(lambda: self.driver_controller_raw.get_button("B")).onTrue(
-            Rollout(self.drawer, -0.3).withTimeout(0.3)
+            Rollout(self.drawer, -0.2).withTimeout(0.2)
         )
         
+        # Aim Up with Up on the D-Pad
         button.Trigger(lambda: self.driver_controller_raw.get_d_pad_pull("N")).onTrue(
-            Aim(self.aim, 0.3).withTimeout(0.25)
-        )      
+            Aim(self.aim, 0.2).withTimeout(0.1).andThen(
+            commands2.cmd.runOnce(lambda: self.aim.hold_position(0.025), self.aim)
+            )
+        )   
 
         # Aim Down with Down on the D-Pad
         button.Trigger(lambda: self.driver_controller_raw.get_d_pad_pull("S")).onTrue(
-            Aim(self.aim, -0.2).withTimeout(0.3)
+            Aim(self.aim, -0.2).withTimeout(0.1).andThen(
+            commands2.cmd.runOnce(lambda: self.aim.hold_position(0.025), self.aim)
+            )
         )
+
+    def roll_out_drawer(self) -> None:
+        """Roll the drawer out and lock it."""
+        Rollout(self.drawer, 0.6).withTimeout(3.7).schedule()
+        self.drawer_locked = True  # Lock the drawer after rolling out
+
+    def roll_in_drawer(self) -> None:
+        """Roll the drawer in and unlock it."""
+        Rollout(self.drawer, -0.6).withTimeout(3.7).schedule()
+        self.drawer_locked = False  # Unlock the drawer after rolling in
         
         '''
         islaunching = button.Trigger(lambda: self.driver_controller_raw.get_button("A"))
