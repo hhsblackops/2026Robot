@@ -31,6 +31,7 @@ class DriveConstants:
     # kMaxAngularSpeedTeleop = kMaxAngularSpeed * 1.75
     kGyroReversed = False
 
+    # 0.52705 for all of these at first
     m_FL_location = Translation2d(0.52705 / 2, 0.52705 / 2)
     m_FR_location = Translation2d(0.52705 / 2, -0.52705 / 2)
     m_BL_location = Translation2d(-0.52705 / 2, 0.52705 / 2)
@@ -55,8 +56,8 @@ class DriveConstants:
     slew_rate_turn = 0
 
     # ob_drive_pid = [0, 0, 0, 1/16.6] need to convert to meters, bud
-    ob_drive_pid = [0.5, 0, 0.01, 1 / feetToMeters(16.6)]
-    ob_steer_pid = [1, 0, 0, 0]
+    ob_drive_pid = [0.35, 0, 0.01, 1 / feetToMeters(16.6)]
+    ob_steer_pid = [5, 0, 0.1, 0]
 
 class AutoConstants:
     kMaxSpeedMetersPerSecond = DriveConstants.kMaxSpeed
@@ -84,23 +85,24 @@ class ModuleConstants:
     # Was 8
     fr_turn_id = 5
     fr_encoder_id = 6
-    fr_zero_offset = 0/360
+    fr_zero_offset = 0
 
     fl_drive_id = 4
     fl_turn_id = 3
     fl_encoder_id = 4
-    fl_zero_offset = 0/360
+    fl_zero_offset = 0
 
     br_drive_id = 8
     br_turn_id = 7
     br_encoder_id = 8
-    br_zero_offset = 0/360
+    br_zero_offset = 0
+
 
     bl_drive_id = 10
     bl_turn_id = 9
     # Was 5
     bl_encoder_id = 10
-    bl_zero_offset = 0/360
+    bl_zero_offset = 0
 
     module_config = ModuleConfig(
         0.0508, 
