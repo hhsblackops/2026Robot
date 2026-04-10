@@ -171,7 +171,7 @@ class RobotContainer:
         
         # Launch balls out of main drum with LB
         button.Trigger(lambda: self.driver_controller_raw.get_trigger("R", 0.1)).whileTrue(
-            Shoot(self.launcher, 0.5)
+            Shoot(self.launcher, 0.45)
         )
         
         # Intake Balls at the back with X
@@ -206,6 +206,11 @@ class RobotContainer:
             Aim(self.aim, -0.2).withTimeout(0.1).andThen(
             commands2.cmd.runOnce(lambda: self.aim.hold_position(0.025), self.aim)
             )
+        )
+
+        # Zero robot orientation with Start button on joystick 1
+        button.Trigger(lambda: self.driver_controller_raw.get_button("L")).onTrue(
+            commands2.cmd.runOnce(self.robot_drive.zero_heading, self.robot_drive)
         )
 
     def roll_out_drawer(self) -> None:

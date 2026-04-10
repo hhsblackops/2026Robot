@@ -358,8 +358,11 @@ class DriveSubsystem(commands2.Subsystem):
         self.m_BR.reset_encoders()
 
     def zero_heading(self) -> None:
-        """Reset robot absolute heading to zero. WARNING: DO NOT USE."""
-        self.gyro.zeroYaw()
+        """
+        Zero the robot's orientation by resetting the gyro heading.
+        """
+        self.gyro.reset()  # Reset the gyro heading to 0
+        print("Robot orientation has been zeroed.")
 
     def get_heading(self) -> Rotation2d:
         """Retrieve robot heading directly from the IMU."""
