@@ -46,7 +46,7 @@ class RobotContainer:
         
         self.robot_drive.setDefaultCommand(commands2.cmd.run(
             lambda: self.robot_drive.drive_2ok(
-                self.driver_controller_raw.get_axis_squared("LY", 0.06) * -5.06,
+                self.driver_controller_raw.get_axis_squared("LY", 0.06) * 5.06,
                 self.driver_controller_raw.get_axis_squared("LX", 0.06) * 5.06,
                 self.driver_controller_raw.get_axis_squared("RX", 0.06) * (7 * 2 * math.pi),
                 True

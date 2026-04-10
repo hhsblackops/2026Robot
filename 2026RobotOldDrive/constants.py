@@ -55,7 +55,7 @@ class DriveConstants:
     slew_rate_turn = 0
 
     # ob_drive_pid = [0, 0, 0, 1/16.6] need to convert to meters, bud
-    ob_drive_pid = [0.5, 0, 0, 1 / feetToMeters(16.6)]
+    ob_drive_pid = [0.5, 0, 0.01, 1 / feetToMeters(16.6)]
     ob_steer_pid = [1, 0, 0, 0]
 
 class AutoConstants:
