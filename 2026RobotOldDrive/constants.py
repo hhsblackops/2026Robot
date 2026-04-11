@@ -18,7 +18,7 @@ class DriveConstants:
     wheel_diameter = 0.1016  # meters
     wheel_circumference = wheel_diameter * math.pi
     drive_gear_ratio = 6.12
-    angle_gear_ratio = 21.43
+    angle_gear_ratio = 18.75
     #Was 21.43
 
     # d_velocity_conversion_factor = 0.0007885761
@@ -56,8 +56,9 @@ class DriveConstants:
     slew_rate_turn = 0
 
     # ob_drive_pid = [0, 0, 0, 1/16.6] need to convert to meters, bud
-    ob_drive_pid = [0.35, 0, 0.01, 1 / feetToMeters(16.6)]
-    ob_steer_pid = [5, 0, 0.1, 0]
+    #ob_drive_pid = [0.25, 0, 0.01, 1 / feetToMeters(16.6)]
+    ob_drive_pid = [0.25, 0, 0.01, 0]
+    ob_steer_pid = [7.5, 0, 0.1, 0]
 
 class AutoConstants:
     kMaxSpeedMetersPerSecond = DriveConstants.kMaxSpeed
@@ -85,24 +86,24 @@ class ModuleConstants:
     # Was 8
     fr_turn_id = 5
     fr_encoder_id = 6
-    fr_zero_offset = 0
+    fr_zero_offset = 0.0535399
 
     fl_drive_id = 4
     fl_turn_id = 3
     fl_encoder_id = 4
-    fl_zero_offset = 0
+    fl_zero_offset = 0.4340526
 
     br_drive_id = 8
     br_turn_id = 7
     br_encoder_id = 8
-    br_zero_offset = 0
+    br_zero_offset = 0.2379707
 
 
     bl_drive_id = 10
     bl_turn_id = 9
     # Was 5
     bl_encoder_id = 10
-    bl_zero_offset = 0
+    bl_zero_offset = 0.2526426
 
     module_config = ModuleConfig(
         0.0508, 

@@ -48,8 +48,9 @@ class RobotContainer:
             lambda: self.robot_drive.drive_2ok(
                 self.driver_controller_raw.get_axis_squared("LY", 0.06) * 5.06,
                 self.driver_controller_raw.get_axis_squared("LX", 0.06) * 5.06,
-                self.driver_controller_raw.get_axis_squared("RX", 0.06) * (7 * 2 * math.pi),
-                True
+                self.driver_controller_raw.get_axis_squared("RX", 0.06) * (-7 * 2 * math.pi),
+                #True
+                False
             ), self.robot_drive
         ))
         
@@ -169,20 +170,29 @@ class RobotContainer:
             Feed(self.feed, -2.0)
         )
         
-        # Launch balls out of main drum with LB
+        # Launch balls out of main drum with R
         button.Trigger(lambda: self.driver_controller_raw.get_trigger("R", 0.1)).whileTrue(
             Shoot(self.launcher, 0.45)
         )
         
-        # Intake Balls at the back with X
-        button.Trigger(lambda: self.driver_controller_raw.get_button("X")).whileTrue(
+        # Intake Balls at the back with LB
+        button.Trigger(lambda: self.driver_controller_raw.get_button("LB")).whileTrue(
             Intake(self.intake, 0.9)
         )
 
         # Make Drawer Roll Out with Y (only if not locked)
+        '''
         button.Trigger(lambda: self.driver_controller_raw.get_button("Y") and not self.drawer_locked).onTrue(
             commands2.cmd.runOnce(self.roll_out_drawer, self.drawer)
         )
+        '''
+        
+        
+        button.Trigger(lambda: self.driver_controller_raw.get_button("Y")).onTrue(
+            commands2.cmd.runOnce(self.roll_out_drawer, self.drawer)
+        )
+        
+        
 
         # Make Drawer Roll In with A (unlock after rolling in)
         button.Trigger(lambda: self.driver_controller_raw.get_button("A") and self.drawer_locked).onTrue(
@@ -209,7 +219,7 @@ class RobotContainer:
         )
 
         # Zero robot orientation with Start button on joystick 1
-        button.Trigger(lambda: self.driver_controller_raw.get_button("L")).onTrue(
+        button.Trigger(lambda: self.driver_controller_raw.get_button("X")).onTrue(
             commands2.cmd.runOnce(self.robot_drive.zero_heading, self.robot_drive)
         )
 
