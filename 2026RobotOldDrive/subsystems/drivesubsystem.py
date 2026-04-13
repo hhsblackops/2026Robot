@@ -200,7 +200,7 @@ class DriveSubsystem(commands2.Subsystem):
         # If in robot relative, drive robot relative.
         if not field_relative:
             swerve_module_states = DriveConstants.m_kinematics.toSwerveModuleStates(
-                ChassisSpeeds.discretize(x_speed, y_speed, rot, self.current_time - self.last_time)
+                ChassisSpeeds.discretize(x_speed, y_speed, -rot, self.current_time - self.last_time)
             )
         # If in field relative, drive in field relative.
         else:

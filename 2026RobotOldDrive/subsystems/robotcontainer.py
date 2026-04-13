@@ -48,9 +48,9 @@ class RobotContainer:
             lambda: self.robot_drive.drive_2ok(
                 self.driver_controller_raw.get_axis_squared("LY", 0.06) * 5.06,
                 self.driver_controller_raw.get_axis_squared("LX", 0.06) * 5.06,
-                self.driver_controller_raw.get_axis_squared("RX", 0.06) * (-7 * 2 * math.pi),
+                self.driver_controller_raw.get_axis_squared("RX", 0.06) * (7 * 2 * math.pi),
                 #True
-                False
+                True
             ), self.robot_drive
         ))
         
@@ -81,7 +81,7 @@ class RobotContainer:
         # This method loads the auto when it is called, however, it is recommended
         # to first load your paths/autos when code starts, then return the
         # pre-loaded auto/path
-        return PathPlannerAuto('Example Path')
+        return PathPlannerAuto('URMOM')
     
     def configureTriggersDefault(self) -> None:
         """Used to set up any commands that trigger when a measured event occurs."""
@@ -181,19 +181,15 @@ class RobotContainer:
         )
 
         # Make Drawer Roll Out with Y (only if not locked)
-        '''
+        
         button.Trigger(lambda: self.driver_controller_raw.get_button("Y") and not self.drawer_locked).onTrue(
             commands2.cmd.runOnce(self.roll_out_drawer, self.drawer)
         )
-        '''
-        
-        
-        button.Trigger(lambda: self.driver_controller_raw.get_button("Y")).onTrue(
-            commands2.cmd.runOnce(self.roll_out_drawer, self.drawer)
-        )
-        
-        
 
+        # Make Drawer Come out a little bit at a time with X
+        button.Trigger(lambda: self.driver_controller_raw.get_button("X")).onTrue(
+            Rollout(self.drawer, 0.2).withTimeout(0.2))
+        
         # Make Drawer Roll In with A (unlock after rolling in)
         button.Trigger(lambda: self.driver_controller_raw.get_button("A") and self.drawer_locked).onTrue(
             commands2.cmd.runOnce(self.roll_in_drawer, self.drawer)
@@ -218,32 +214,25 @@ class RobotContainer:
             )
         )
 
-        # Zero robot orientation with Start button on joystick 1
-        button.Trigger(lambda: self.driver_controller_raw.get_button("X")).onTrue(
-            commands2.cmd.runOnce(self.robot_drive.zero_heading, self.robot_drive)
+        # Reset wheels to forward position with W d_pad
+        '''
+        button.Trigger(lambda: self.driver_controller_raw.get_d_pad_pull("W")).onTrue(
+        commands2.cmd.runOnce(self.robot_drive.return_wheels_to_zero, self.robot_drive)   
+        )
+        '''
+
+        button.Trigger(lambda: self.driver_controller_raw.get_d_pad_pull("W")).onTrue(
+        commands2.cmd.runOnce(self.robot_drive.zero_heading, self.robot_drive)   
         )
 
     def roll_out_drawer(self) -> None:
         """Roll the drawer out and lock it."""
-        Rollout(self.drawer, 0.6).withTimeout(3.7).schedule()
+        Rollout(self.drawer, 0.6).withTimeout(4.0).schedule()
         self.drawer_locked = True  # Lock the drawer after rolling out
 
     def roll_in_drawer(self) -> None:
         """Roll the drawer in and unlock it."""
-        Rollout(self.drawer, -0.6).withTimeout(3.7).schedule()
+        Rollout(self.drawer, -0.6).withTimeout(3.8).schedule()
         self.drawer_locked = False  # Unlock the drawer after rolling in
-        
-        '''
-        islaunching = button.Trigger(lambda: self.driver_controller_raw.get_button("A"))
-
-        if islaunching == True:
-            while True:
-                Shoot(self.launcher, .6)
-        
-        if islaunching == True:
-            commands2.WaitCommand(1.0)
-            while True:
-                Feed(self.feed, .3)
-        '''
 
         

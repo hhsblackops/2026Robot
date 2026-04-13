@@ -7,7 +7,7 @@ class Robot(TimedCommandRobot):
     """This class allows the programmer to control what runs in each individual robot operation mode."""
     m_autonomous_command: Command  # Definition for autonomous command groups used in autonomousInit
     m_robotcontainer: RobotContainer  # Type-check for robotcontainer class
-    # m_timer = wpilib..timer()
+    m_timer = Timer
 
     def robotInit(self) -> None:
         """Initialize the robot through the RobotContainer object and prep the default autonomous command (None)"""
@@ -37,13 +37,13 @@ class Robot(TimedCommandRobot):
 
     def autonomousPeriodic(self) -> None:
         """Empty for now. Handled by command scheduler."""
-        """
+        '''
         if (self.m_timer.get() < 2.0) and (self.first_run == False):
-            self.m_robotcontainer.robot_drive.drive_2ok(0, 0.1, 0, True)
+            self.m_robotcontainer.robot_drive.drive_2ok(0, 0.2, 0, True)
             self.first_run = True
         elif self.m_timer.get() >= 2.0:
             self.m_robotcontainer.robot_drive.drive_2ok(0, 0, 0, True)
-        """
+        '''
 
     def teleopInit(self) -> None:
         """Shuts off the auto command if one is being run. Could be altered to allow the command to proceed into

@@ -14,8 +14,8 @@ from wpilib import DriverStation
 
 class SwerveModule:
     
-    def __init__(self, dm_id: int, sm_id: int, analog_channel: int, steer_offset: float, drive_invert: bool, steer_invert: bool):
-        print(f"Creating SwerveModule with drive CAN {dm_id}, steer CAN {sm_id}, enc CAN {analog_channel}, steer_offset {steer_offset}")
+    def __init__(self, dm_id: int, sm_id: int, enc_id: int, steer_offset: float, drive_invert: bool, steer_invert: bool):
+        print(f"Creating SwerveModule with drive CAN {dm_id}, steer CAN {sm_id}, enc CAN {enc_id}, steer_offset {steer_offset}")
         """
         dm_id: Drive motor CAN ID, int.
         sm_id: Steer motor CAN ID, int.
