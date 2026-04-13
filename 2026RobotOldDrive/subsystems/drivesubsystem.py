@@ -204,6 +204,8 @@ class DriveSubsystem(commands2.Subsystem):
             )
         # If in field relative, drive in field relative.
         else:
+            heading = self.get_heading_odo().degrees()
+            print(f"Field_Relative Heading: {heading}")
             swerve_module_states = DriveConstants.m_kinematics.toSwerveModuleStates(
                 ChassisSpeeds.discretize(
                     ChassisSpeeds.fromFieldRelativeSpeeds(x_speed,
@@ -366,7 +368,11 @@ class DriveSubsystem(commands2.Subsystem):
 
     def get_heading(self) -> Rotation2d:
         """Retrieve robot heading directly from the IMU."""
-        return self.gyro.getYaw()
+        if DriveConstants.kGyroReversed:
+            heading = -self.gyro.getYaw()
+        else:
+            heading = self.gyro.getYaw()
+        return Rotation2d.fromDegrees(heading)
 
     def get_heading_odo(self) -> Rotation2d:
         """Returns the pose estimator's estimated robot heading."""
