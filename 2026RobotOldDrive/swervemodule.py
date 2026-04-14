@@ -14,8 +14,8 @@ from wpilib import DriverStation
 
 class SwerveModule:
     
-    def __init__(self, dm_id: int, sm_id: int, analog_channel: int, steer_offset: float, drive_invert: bool, steer_invert: bool):
-        print(f"Creating SwerveModule with drive CAN {dm_id}, steer CAN {sm_id}, enc CAN {analog_channel}, steer_offset {steer_offset}")
+    def __init__(self, dm_id: int, sm_id: int, enc_id: int, steer_offset: float, drive_invert: bool, steer_invert: bool):
+        print(f"Creating SwerveModule with drive CAN {dm_id}, steer CAN {sm_id}, enc CAN {enc_id}, steer_offset {steer_offset}")
         """
         dm_id: Drive motor CAN ID, int.
         sm_id: Steer motor CAN ID, int.
@@ -59,7 +59,7 @@ class SwerveModule:
 
         # adjust steer motor config
         steer_motor_config.encoder.positionConversionFactor(1 / constants.DriveConstants.angle_gear_ratio)
-        steer_motor_config.absoluteEncoder.zeroOffset(steer_offset) #This shouldn't be causing any problems as far as errors go. Text me(Mordecai) the exact error or take a screenshot and plug it into chat. Let's see what we get because I bet that this isn't what's causing the error at least as far as syntax goes. The only issues I can think of it causing are with the argument variable. Maybe doa little checking on it. Good luck
+        #steer_motor_config.absoluteEncoder.zeroOffset(steer_offset) #This shouldn't be causing any problems as far as errors go. Text me(Mordecai) the exact error or take a screenshot and plug it into chat. Let's see what we get because I bet that this isn't what's causing the error at least as far as syntax goes. The only issues I can think of it causing are with the argument variable. Maybe doa little checking on it. Good luck
         steer_motor_config.absoluteEncoder.zeroCentered(True) #This puts it in zero-centered mode shouldn't cause an error and should be within the library assuming it was downloaded correctly and you have a fairly recent version of the library
         steer_motor_config.inverted(steer_invert)
         steer_motor_config.closedLoopRampRate(constants.DriveConstants.closed_loop_ramp)
@@ -123,7 +123,9 @@ class SwerveModule:
             wrap_add = 0
 
         angle_mod = self.degree_to_steer(state.angle) + math.trunc(self.steer_encoder.getPosition()) + wrap_add
-        self.drive_pid.setReference(state.speed, rev.SparkFlex.ControlType.kVelocity)
+       # self.drive_pid.setReference(state.speed, rev.SparkFlex.ControlType.kVelocity)
+        self.drive_pid.setReference(state.speed/5.0, rev.SparkFlex.ControlType.kDutyCycle)
+
         self.steer_pid.setReference(angle_mod, rev.SparkMax.ControlType.kPosition)
 
     def reset_encoders(self):

@@ -8,9 +8,15 @@
 from wpilib import Timer
 from commands2 import Subsystem
 from ntcore import NetworkTableInstance
+import math
 
 
 class LimelightCamera(Subsystem):
+    camera_height_meters = 0.5
+    target_height_meters = 1.45
+    camera_pitch_radians = math.radians(30.0)
+    
+    
     def __init__(self, cameraName: str) -> None:
         super().__init__()
 
@@ -33,6 +39,8 @@ class LimelightCamera(Subsystem):
         self.lastHeartbeat = 0
         self.lastHeartbeatTime = 0
         self.heartbeating = False
+
+        self.tid = self.table.getDoubleTopic("tid").getEntry(-1.0)  # Add this for tag ID
 
     def setPipeline(self, index: int):
         self.pipelineIndexRequest.set(float(index))
@@ -73,10 +81,62 @@ class LimelightCamera(Subsystem):
             print(f"Camera {self.cameraName} is " + ("UPDATING" if heartbeating else "NO LONGER UPDATING"))
         self.heartbeating = heartbeating
 
+    def hasTarget(self) -> bool:
+        """Returns True if the Limelight sees a valid target."""
+        return self.table.getEntry("tv").getDouble(0.0) == 1.0
+
+    def getTagID(self) -> int:
+        """Returns the ID of the currently tracked AprilTag."""
+        return int(self.tid.get(-1.0))
+
+    def getDistanceMeters(self) -> float:
+        """
+        Estimates distance to the AprilTag using vertical angle trig.
+        Returns 0.0 if no valid target is visible.
+        """
+        if not self.hasDetection():
+            return 0.0
+
+        angle_to_target = self.camera_pitch_radians + math.radians(self.getY())
+
+        if math.tan(angle_to_target) == 0:
+            return 0.0
+
+        return (self.target_height_meters - self.camera_pitch_radians) / math.tan(angle_to_target)
+
 
 def _fix_name(name: str):
     if not name:
         name = "limelight"
     return name
 
+class LaunchSpeedCalculator(Subsystem):
+    # (distance_meters, launcher_speed) pairs
+    # Fill these in during practice by testing at each distance!
+    LOOKUP_TABLE = [
+        (1.0, 0.30),
+        (2.0, 0.40),
+        (3.0, 0.52),
+        (4.0, 0.63),
+        (5.0, 0.75),
+    ]
 
+    @staticmethod
+    def get_speed(distance_meters: float) -> float:
+        table = LaunchSpeedCalculator.LOOKUP_TABLE
+
+        # Clamp to table bounds
+        if distance_meters <= table[0][0]:
+            return table[0][1]
+        if distance_meters >= table[-1][0]:
+            return table[-1][1]
+
+        # Interpolate between two nearest entries
+        for i in range(len(table) - 1):
+            d1, s1 = table[i]
+            d2, s2 = table[i + 1]
+            if d1 <= distance_meters <= d2:
+                t = (distance_meters - d1) / (d2 - d1)
+                return s1 + t * (s2 - s1)
+
+        return 0.45  # fallback

@@ -14,6 +14,12 @@ class LauncherAimSubsystem(commands2.Subsystem):
         
         self.ld.set(speed)
 
+    def hold_position(self, power: float) -> None:
+        """
+        Applies a small amount of power to the motor to hold its position.
+        """
+        self.ld.set(power)  # Replace `self.motor` with the actual motor object in your subsystem.
+
     def stop(self):
         
         self.ld.stopMotor()
