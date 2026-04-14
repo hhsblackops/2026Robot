@@ -2,9 +2,9 @@ import commands2
 import math
 from commands2 import button
 from subsystems.drivesubsystem import DriveSubsystem
-#from subsystems.limelight_camera import LimelightCamera
-from pathplannerlib.auto import PathPlannerAuto
-from wpilib import DriverStation, Timer
+from subsystems.limelight_camera import LimelightCamera, LaunchSpeedCalculator
+from pathplannerlib.auto import PathPlannerAuto, AutoBuilder
+from wpilib import DriverStation, Timer, SmartDashboard, SendableChooser
 from helperes.custom_hid import CustomHID
 from helperes.pose_estimator import PoseEstimator
 #from commands.turn_to_apriltag import TurnToAprilTag
@@ -15,6 +15,8 @@ from subsystems.freaking_feeder import Feed
 from subsystems.incredibleIntake import IncredibleIntakeSubsystem, Intake
 from subsystems.drawer import IntakeDrawerSubsystem, Rollout
 from subsystems.launcherAim import LauncherAimSubsystem, Aim
+#from subsystems.ladderclimbing import MotorSubsystem, SpinMotorCommand
+from subsystems.newdrawer import MySubsystem, RotateToAngle
 
 
 class RobotContainer:
@@ -30,14 +32,14 @@ class RobotContainer:
         self.timer.start()
         self.pose_estimator = PoseEstimator()
         self.robot_drive = DriveSubsystem(self.timer, self.pose_estimator)
-        #self.camera = LimelightCamera("limelight-pickup")
+        self.camera = LimelightCamera("limelight-pickup")
         self.launcher = LaunchetyLauncherSubsystem()
         self.feed = FreakingFeederSubsystem()
         self.intake = IncredibleIntakeSubsystem()
         self.drawer = IntakeDrawerSubsystem()
         self.aim = LauncherAimSubsystem()
-
-
+        #self.motor = MotorSubsystem()
+        self.newdrawer = MySubsystem()
 
         # Setup driver & operator controllers.
         self.driver_controller_raw = CustomHID(0, "xbox")
@@ -60,9 +62,11 @@ class RobotContainer:
 
         # Setup for all event-trigger commands.
         self.configureTriggersDefault()
-    
-    
-    
+
+        # Load the autonomous paths
+        self.autoChooser = AutoBuilder.buildAutoChooser()
+        SmartDashboard.putData("Auto Chooser", self.autoChooser)
+
     def build_auto_command(self) -> commands2.Command:
         # Example: drive forward for 2 seconds, then stop
         return (
@@ -82,6 +86,20 @@ class RobotContainer:
         # to first load your paths/autos when code starts, then return the
         # pre-loaded auto/path
         return PathPlannerAuto('URMOM')
+    '''
+    def getAutonomousCommand(self) -> commands2.Command:
+        """
+        Return the autonomous command to be run during the autonomous period.
+        """
+        return PathPlannerAuto(
+            path=self.auto_paths["Example Path"],  # Replace with your path name
+            driveSubsystem=self.robot_drive,
+            poseEstimator=self.pose_estimator,
+            eventMap={},  # Optional: Add event markers if needed
+            maxSpeed=3.0,
+            maxAcceleration=3.0
+        )
+    '''
     
     def configureTriggersDefault(self) -> None:
         """Used to set up any commands that trigger when a measured event occurs."""
@@ -92,79 +110,6 @@ class RobotContainer:
             commands2.cmd.runOnce(lambda: self.robot_drive.set_alliance(), self.robot_drive))
         
 
-        # Hold for Parking Brake.
-        # button.Trigger(lambda: self.driver_controller_raw.get_trigger("L", 0.05)).whileTrue(
-        #     commands2.cmd.run(lambda: self.robot_drive.drive_lock(), self.robot_drive))
-
-
-        # Hold for Slow Mode, variable based on depth of Trigger.
-        #button.Trigger(lambda: self.driver_controller_raw.get_trigger("R", 0.05)).whileTrue(
-        #    commands2.cmd.run(lambda: self.robot_drive.drive_slow(
-        #        self.driver_controller_raw.get_axis_squared("LY", 0.06) * 5.06,
-        #        self.driver_controller_raw.get_axis_squared("LX", 0.06) * 5.06,
-        #        self.driver_controller_raw.get_axis("RX", 0.06),
-        #        True,
-        #        self.driver_controller_raw.refine_trigger("R", 0.05, 0.8, 0.3)), self.robot_drive))
-
-        # Press any direction on the D-pad to enable PID snap to that equivalent angle based on field orientation
-
-        '''
-        button.Trigger(lambda: self.driver_controller_raw.get_d_pad_pull("N")).toggleOnTrue(
-            commands2.cmd.run(lambda: self.robot_drive.snap_drive(
-                self.driver_controller_raw.get_axis_squared("LY", 0.06) * 5.06,
-                self.driver_controller_raw.get_axis_squared("LX", 0.06) * 5.06,
-                180
-            ), self.robot_drive))
-        button.Trigger(lambda: self.driver_controller_raw.get_d_pad_pull("S")).toggleOnTrue(
-            commands2.cmd.run(lambda: self.robot_drive.snap_drive(
-                self.driver_controller_raw.get_axis_squared("LY", 0.06) * 5.06,
-                self.driver_controller_raw.get_axis_squared("LX", 0.06) * 5.06,
-                0
-            ), self.robot_drive))
-        button.Trigger(lambda: self.driver_controller_raw.get_d_pad_pull("E")).toggleOnTrue(
-            commands2.cmd.run(lambda: self.robot_drive.snap_drive(
-                self.driver_controller_raw.get_axis_squared("LY", 0.06) * 5.06,
-                self.driver_controller_raw.get_axis_squared("LX", 0.06) * 5.06,
-                60
-            ), self.robot_drive))
-        button.Trigger(lambda: self.driver_controller_raw.get_d_pad_pull("W")).toggleOnTrue(
-            commands2.cmd.run(lambda: self.robot_drive.snap_drive(
-                self.driver_controller_raw.get_axis_squared("LY", 0.06) * 5.06,
-                self.driver_controller_raw.get_axis_squared("LX", 0.06) * 5.06,
-                300
-            ), self.robot_drive))
-        '''
-        """
-        button.Trigger(lambda: self.driver_controller_raw.get_button("A")).whileTrue(
-            x = self.camera.getX()
-            print(f"CameraX: {x}")
-            turn_speed = -0.005 * x
-
-            )
-        """
-        """
-        def turn_to_object():
-            x = self.camera.getX()
-            print(f"x={x}")
-            turn_speed = -0.005 * x
-            self.robot_drive.rotate(turn_speed)
-            # if you want your robot to slowly chase that object... replace this line above with: self.robotDrive.arcadeDrive(0.1, turn_speed)
-
-        bButton = button.Trigger(lambda: self.driver_controller_raw.get_button("B"))
-        bButton.whileTrue(commands2.RunCommand(turn_to_object, self.robot_drive))
-        bButton.onFalse(commands2.InstantCommand(lambda: self.robot_drive.drive(0, 0, 0, False, False)))
-        """
-
-        """
-        # Hold button to face any tag
-        button.Trigger(lambda: self.driver_controller_raw.get_button("X")).whileTrue(
-            TurnToAprilTag(self.robot_drive, self.camera, max_tx_deg_for_finish=1.0))
-
-        # Or: face ONLY tag 7
-        button.Trigger(lambda: self.driver_controller_raw.get_button("Y")).whileTrue(
-            TurnToAprilTag(self.robot_drive, self.camera, max_tx_deg_for_finish=1.0, target_tag_id=7))
-        """
-
         # Move balls up to launcher with RB
         button.Trigger(lambda: self.driver_controller_raw.get_button("RB")).whileTrue(    
             Feed(self.feed, -2.0)
@@ -174,6 +119,12 @@ class RobotContainer:
         button.Trigger(lambda: self.driver_controller_raw.get_trigger("R", 0.1)).whileTrue(
             Shoot(self.launcher, 0.45)
         )
+
+        #LIMELIGHTLAUNCHERTest
+        button.Trigger(lambda: self.driver_controller_raw.get_trigger("R", 0.1)).whileTrue(
+            commands2.cmd.run(lambda: self._shoot_from_distance(), self.launcher)
+        )
+
         
         # Intake Balls at the back with LB
         button.Trigger(lambda: self.driver_controller_raw.get_button("LB")).whileTrue(
@@ -181,23 +132,18 @@ class RobotContainer:
         )
 
         # Make Drawer Roll Out with Y (only if not locked)
-        
         button.Trigger(lambda: self.driver_controller_raw.get_button("Y") and not self.drawer_locked).onTrue(
             commands2.cmd.runOnce(self.roll_out_drawer, self.drawer)
         )
 
-        # Make Drawer Come out a little bit at a time with X
+        # Hopefully make it move just a little bit with X
         button.Trigger(lambda: self.driver_controller_raw.get_button("X")).onTrue(
-            Rollout(self.drawer, 0.2).withTimeout(0.2))
-        
+            RotateToAngle(self.newdrawer, 45.0)
+        )
+
         # Make Drawer Roll In with A (unlock after rolling in)
         button.Trigger(lambda: self.driver_controller_raw.get_button("A") and self.drawer_locked).onTrue(
             commands2.cmd.runOnce(self.roll_in_drawer, self.drawer)
-        )
-
-        # Make Drawer Come in a little bit at a time with B
-        button.Trigger(lambda: self.driver_controller_raw.get_button("B")).onTrue(
-            Rollout(self.drawer, -0.2).withTimeout(0.2)
         )
         
         # Aim Up with Up on the D-Pad
@@ -215,11 +161,6 @@ class RobotContainer:
         )
 
         # Reset wheels to forward position with W d_pad
-        '''
-        button.Trigger(lambda: self.driver_controller_raw.get_d_pad_pull("W")).onTrue(
-        commands2.cmd.runOnce(self.robot_drive.return_wheels_to_zero, self.robot_drive)   
-        )
-        '''
 
         button.Trigger(lambda: self.driver_controller_raw.get_d_pad_pull("W")).onTrue(
         commands2.cmd.runOnce(self.robot_drive.zero_heading, self.robot_drive)   
@@ -235,4 +176,10 @@ class RobotContainer:
         Rollout(self.drawer, -0.6).withTimeout(3.8).schedule()
         self.drawer_locked = False  # Unlock the drawer after rolling in
 
-        
+    def _shoot_from_distance(self):
+        distance = self.camera.getDistanceMeters()
+        if self.camera.hasTarget() and distance > 0:
+            speed = LaunchSpeedCalculator.get_speed(distance)
+        else:
+            speed = 0.45  # fallback speed if no target
+        self.launcher.set_speed(speed)  # adjust to match your launcher method name

@@ -136,4 +136,11 @@ class IntakeConstants:
     intake_id = 12
     ldrawer_id = 13
 
+    launch_gear_ratio = 3.0
+    degrees_per_rotation = 360.0
+    newdrawer_motor_id = 15
+    
+
+
+
 

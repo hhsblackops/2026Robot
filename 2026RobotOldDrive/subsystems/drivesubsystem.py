@@ -19,6 +19,7 @@ from helperes.pose_estimator import PoseEstimator
 class DriveSubsystem(commands2.Subsystem):
 
     def __init__(self, timer: Timer, pose_estimator: PoseEstimator) -> None:
+        super().__init__()
         self.gyro = AHRS(AHRS.NavXComType.kMXP_SPI)
         self.pose_estimator = pose_estimator
 
@@ -105,6 +106,7 @@ class DriveSubsystem(commands2.Subsystem):
             self.get_path_flip,
             self
             )
+        
 
         # Setup a boolean that tracks if "debug mode" is enabled, which allows the drivetrain to spew significantly
         # more data than normal to the dashboard.
@@ -171,7 +173,6 @@ class DriveSubsystem(commands2.Subsystem):
         br = abs(self.m_BR.get_position_onboard().distance)
         return (fl + fr + bl + br) / 4.0
 
-
     def get_forward_distance(self) -> float:
         '''Signed average distance for simple straight driving.'''
         fl = self.m_FL.get_position_onboard().distance
@@ -179,8 +180,7 @@ class DriveSubsystem(commands2.Subsystem):
         bl = self.m_BL.get_position_onboard().distance
         br = self.m_BR.get_position_onboard().distance
         return (fl + fr + bl + br) / 4.0
-    
-        
+       
     def drive_2ok(self, x_speed: float, y_speed: float, rot: float, field_relative: bool) -> None:
         """
         Drive the robot with loop time variance correction.
@@ -517,6 +517,9 @@ class DriveSubsystem(commands2.Subsystem):
 
     def get_field_relative_acceleration(self, new_speed, old_speed, time: float) -> tuple[float, float, float]:
         """Returns the instantaneous acceleration of the robot."""
+        if time == 0:
+            return 0, 0.0, 0.0
+        
         ax = (new_speed[0] - old_speed[0]) / time
         ay = (new_speed[1] - old_speed[1]) / time
         alpha = (new_speed[2] - old_speed[2]) / time
@@ -572,7 +575,7 @@ class DriveSubsystem(commands2.Subsystem):
         start_time = self.timer.get()
 
         # Update the pose estimator and pose display with any changes in robot state.
-        self.pose_estimator.update_odometry(Rotation2d.fromDegrees(self.get_heading()),
+        self.pose_estimator.update_odometry(self.get_heading(),
                                             self.m_FL.get_position_onboard(),
                                             self.m_FR.get_position_onboard(),
                                             self.m_BL.get_position_onboard(),

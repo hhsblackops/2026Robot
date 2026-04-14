@@ -44,6 +44,7 @@ class Robot(TimedCommandRobot):
         elif self.m_timer.get() >= 2.0:
             self.m_robotcontainer.robot_drive.drive_2ok(0, 0, 0, True)
         '''
+        CommandScheduler.getInstance().run()
 
     def teleopInit(self) -> None:
         """Shuts off the auto command if one is being run. Could be altered to allow the command to proceed into
