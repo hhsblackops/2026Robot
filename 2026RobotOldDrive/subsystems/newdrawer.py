@@ -8,13 +8,13 @@ class MySubsystem(commands2.Subsystem):
         super().__init__()
 
         # Create the motor (change the ID and motor type to match yours)
-        self.motor = SparkMax(IntakeConstants.newdrawer_motor_id, SparkMax.MotorType.kBrushless)
+        self.motor = SparkMax(IntakeConstants.ldrawer_id, SparkMax.MotorType.kBrushless)
 
         # Create and apply config
         config = SparkMaxConfig()
 
         # Tune these PID values for your mechanism
-        config.closedLoop.pid(0.1, 0.0, 0.0)
+        config.closedLoop.pid(0.05, 0.0, 0.0)
 
         # Set soft limits if needed (optional but recommended)
         # config.softLimit.forwardSoftLimit(90).forwardSoftLimitEnabled(True)
@@ -55,6 +55,7 @@ class RotateToAngle(commands2.Command):
         self.addRequirements(subsystem)
 
     def initialize(self):
+        print("Setting Angle to", self.target)
         self.subsystem.set_angle(self.target)
 
     def execute(self):

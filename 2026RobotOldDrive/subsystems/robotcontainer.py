@@ -120,10 +120,12 @@ class RobotContainer:
             Shoot(self.launcher, 0.45)
         )
 
+        """
         #LIMELIGHTLAUNCHERTest
         button.Trigger(lambda: self.driver_controller_raw.get_trigger("R", 0.1)).whileTrue(
             commands2.cmd.run(lambda: self._shoot_from_distance(), self.launcher)
         )
+        """
 
         
         # Intake Balls at the back with LB
@@ -135,11 +137,12 @@ class RobotContainer:
         button.Trigger(lambda: self.driver_controller_raw.get_button("Y") and not self.drawer_locked).onTrue(
             commands2.cmd.runOnce(self.roll_out_drawer, self.drawer)
         )
-
-        # Hopefully make it move just a little bit with X
+        """
+        # RotateToAngle with X question Mark?
         button.Trigger(lambda: self.driver_controller_raw.get_button("X")).onTrue(
             RotateToAngle(self.newdrawer, 45.0)
         )
+        """
 
         # Make Drawer Roll In with A (unlock after rolling in)
         button.Trigger(lambda: self.driver_controller_raw.get_button("A") and self.drawer_locked).onTrue(
@@ -168,12 +171,12 @@ class RobotContainer:
 
     def roll_out_drawer(self) -> None:
         """Roll the drawer out and lock it."""
-        Rollout(self.drawer, 0.6).withTimeout(4.0).schedule()
+        Rollout(self.drawer, 0.05).withTimeout(0.5).schedule()
         self.drawer_locked = True  # Lock the drawer after rolling out
 
     def roll_in_drawer(self) -> None:
         """Roll the drawer in and unlock it."""
-        Rollout(self.drawer, -0.6).withTimeout(3.8).schedule()
+        Rollout(self.drawer, -0.05).withTimeout(0.5).schedule()
         self.drawer_locked = False  # Unlock the drawer after rolling in
 
     def _shoot_from_distance(self):

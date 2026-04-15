@@ -133,14 +133,10 @@ class ClimbConstants:
     climber_motor_id = 22
 
 class IntakeConstants:
-    intake_id = 12
-    ldrawer_id = 13
+    intake_id = 13
+    ldrawer_id = 12
 
-    launch_gear_ratio = 3.0
+    launch_gear_ratio = 0.33
     degrees_per_rotation = 360.0
-    newdrawer_motor_id = 15
-    
-
-
-
-
+    newdrawer_motor_id = 22
+    newdrawer_motor_id_2 = 21
