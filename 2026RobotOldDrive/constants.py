@@ -29,7 +29,7 @@ class DriveConstants:
     # kMaxSpeedTeleop = kMaxSpeed * 1.75
     kMaxAngularSpeed = 7  # Set max rotation speed rot/s 20
     # kMaxAngularSpeedTeleop = kMaxAngularSpeed * 1.75
-    kGyroReversed = False
+    kGyroReversed = True
 
     # 0.52705 for all of these at first
     m_FL_location = Translation2d(0.52705 / 2, 0.52705 / 2)

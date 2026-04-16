@@ -163,7 +163,7 @@ class RobotContainer:
             )
         )
 
-        # Reset wheels to forward position with W d_pad
+        # Reset gyro with W d_pad
 
         button.Trigger(lambda: self.driver_controller_raw.get_d_pad_pull("W")).onTrue(
         commands2.cmd.runOnce(self.robot_drive.zero_heading, self.robot_drive)   

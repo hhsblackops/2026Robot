@@ -210,7 +210,7 @@ class DriveSubsystem(commands2.Subsystem):
                 ChassisSpeeds.discretize(
                     ChassisSpeeds.fromFieldRelativeSpeeds(x_speed,
                                                           y_speed,
-                                                          rot,
+                                                          -rot,
                                                           self.get_heading_odo()),
                     self.current_time - self.last_time
                 )
