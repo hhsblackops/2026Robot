@@ -7,7 +7,7 @@ numerical or boolean constants. Don't use this for any other purpose!
 
 
 import math
-from pathplannerlib.config import ModuleConfig
+from pathplannerlib.config import ModuleConfig, PIDConstants
 from wpimath.system.plant import DCMotor
 from wpimath.geometry import Translation2d, Pose2d
 from wpimath.kinematics import SwerveDrive4Kinematics
@@ -75,6 +75,23 @@ class AutoConstants:
     # module_radius_from_center = math.sqrt(pow((module_distance / 2), 2) + pow((module_distance / 2), 2))
     module_radius_from_center = 0.372681
 
+    # -----------------------------------------------------------------
+    # PATHPLANNER PID CONSTANTS
+    # -----------------------------------------------------------------
+    # Translation PID controls how the robot corrects its X/Y position (forward/side to side)
+    kTranslationPID = PIDConstants(5.0, 0.0, 0.0)
+
+    # Rotation PID controls how the robot corrects its heading (spinning)
+    kRotationPID = PIDConstants(5.0, 0.0, 0.0)
+
+    # -----------------------------------------------------------------
+    # ROBOT PHYSICAL PROPERTIES FOR PATHPLANNER
+    # -----------------------------------------------------------------
+    # Mass in kg (approximate with bumper and battery)
+    kRobotMassKg = 35.0
+   
+    # Moment of Inertia (MOI) in kg-m^2.
+    kRobotMOI = 4.5
 
 class OIConstants:
     kDriverControllerPort = 0

@@ -163,8 +163,7 @@ class DriveSubsystem(commands2.Subsystem):
         # self.m_BL.set_desired_state_onboard(swerve_module_states[2])
         # self.m_BR.set_desired_state_onboard(swerve_module_states[3])
         self.clt_target = self.get_heading_odo().degrees()
-    
-    
+
     def get_average_drive_distance(self) -> float:
         '''Average distance traveled by all 4 swerve modules.'''
         fl = abs(self.m_FL.get_position_onboard().distance)
@@ -221,6 +220,45 @@ class DriveSubsystem(commands2.Subsystem):
     
         # Record the last time this function ran.
         self.last_time = self.timer.get()
+
+
+    def getRobotRelativeSpeeds(self) -> ChassisSpeeds:
+        """
+        Returns the current robot-relative speeds.
+        PathPlanner needs this to know how fast the robot is actually moving.
+        """
+        # We use your kinematics to calculate the chassis speed based on the wheels
+        return DriveConstants.m_kinematics.toChassisSpeeds(
+            self.m_FL.get_state_onboard(),
+            self.m_FR.get_state_onboard(),
+            self.m_BL.get_state_onboard(),
+            self.m_BR.get_state_onboard()
+        )
+
+    def driveRobotRelative(self, speeds: ChassisSpeeds):
+        """
+        Drives the robot using robot-relative ChassisSpeeds.
+        PathPlanner will call this method constantly during autos to move the robot.
+        """
+        # Convert the PathPlanner ChassisSpeeds into individual wheel angles/speeds
+        states = DriveConstants.m_kinematics.toSwerveModuleStates(speeds)
+       
+        # Desaturate the wheel speeds so we don't command them to go faster than physically possible
+        SwerveDrive4Kinematics.desaturateWheelSpeeds(states, DriveConstants.kMaxSpeed)
+       
+        # Apply the states to your modules (Tristan, make sure 'set_module_states'
+        # matches whatever your actual module setter method is named!)
+        self.set_module_states(states)
+
+    def shouldFlipPath(self) -> bool:
+        """
+        Checks the Driver Station to see if the robot is on the Red Alliance.
+        Paths are drawn for Blue, so this auto-flips them.
+        """
+        alliance = DriverStation.getAlliance()
+        if alliance is not None:
+            return alliance == DriverStation.Alliance.kRed
+        return False
 
     def drive_2ok_clt(self, x_speed: float, y_speed: float, rot: float, field_relative: bool) -> None:
         """Drive with closed loop turning and loop variance compensation active."""

@@ -85,7 +85,7 @@ class RobotContainer:
         # This method loads the auto when it is called, however, it is recommended
         # to first load your paths/autos when code starts, then return the
         # pre-loaded auto/path
-        return PathPlannerAuto('URMOM')
+        return PathPlannerAuto('CenterAuto')
     '''
     def getAutonomousCommand(self) -> commands2.Command:
         """
@@ -163,11 +163,14 @@ class RobotContainer:
             )
         )
 
+        """
+
         # Reset gyro with W d_pad
 
         button.Trigger(lambda: self.driver_controller_raw.get_d_pad_pull("W")).onTrue(
         commands2.cmd.runOnce(self.robot_drive.zero_heading, self.robot_drive)   
         )
+        """
 
     def roll_out_drawer(self) -> None:
         '''Roll the drawer out and lock it.'''

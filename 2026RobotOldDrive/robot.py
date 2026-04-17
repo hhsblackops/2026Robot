@@ -1,6 +1,8 @@
 from commands2 import Command, CommandScheduler, TimedCommandRobot
 from subsystems.robotcontainer import RobotContainer
 from wpilib import run, Timer
+from wpilib import SmartDashboard
+from pathplannerlib.auto import AutoBuilder
 
 
 class Robot(TimedCommandRobot):
@@ -17,6 +19,14 @@ class Robot(TimedCommandRobot):
         #self.m_timer = Timer()
         #self.first_run = False
 
+        # ====================================================================
+        # PATHPLANNER AUTO CHOOSER
+        # ====================================================================
+        # Build the chooser based on the .auto files inside deploy/pathplanner/autos
+        self.auto_chooser = AutoBuilder.buildAutoChooser()
+       
+        # Push the chooser to the SmartDashboard so the drive team can select it
+        SmartDashboard.putData("Auto Chooser", self.auto_chooser)
 
     def robotPeriodic(self) -> None:
         """Set the constant robot periodic state (in command based, that's just run the scheduler loop)"""
@@ -31,6 +41,11 @@ class Robot(TimedCommandRobot):
 
     def autonomousInit(self) -> None:
         """Run the auto scheduler if the command was actually input. For the most part, this is a safety call."""
+       
+        # Grab the autonomous routine that the drive team selected on the dashboard
+        self.m_autonomous_command = self.auto_chooser.getSelected()
+       
+        # If a command was selected, tell it to run!
         if self.m_autonomous_command is not None:
             self.m_autonomous_command.schedule()
 
