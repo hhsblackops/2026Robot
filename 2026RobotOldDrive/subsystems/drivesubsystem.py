@@ -205,12 +205,12 @@ class DriveSubsystem(commands2.Subsystem):
         # If in field relative, drive in field relative.
         else:
             heading = self.get_heading_odo().degrees()
-            print(f"Field_Relative Heading: {heading}")
+            #print(f"Field_Relative Heading: {heading}")
             swerve_module_states = DriveConstants.m_kinematics.toSwerveModuleStates(
                 ChassisSpeeds.discretize(
                     ChassisSpeeds.fromFieldRelativeSpeeds(x_speed,
                                                           y_speed,
-                                                          rot,
+                                                          -rot,
                                                           self.get_heading_odo()),
                     self.current_time - self.last_time
                 )

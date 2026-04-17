@@ -13,10 +13,10 @@ from subsystems.launchersubystem import Shoot
 from subsystems.freaking_feeder import FreakingFeederSubsystem
 from subsystems.freaking_feeder import Feed
 from subsystems.incredibleIntake import IncredibleIntakeSubsystem, Intake
-from subsystems.drawer import IntakeDrawerSubsystem, Rollout
+#from subsystems.drawer import IntakeDrawerSubsystem, Rollout
 from subsystems.launcherAim import LauncherAimSubsystem, Aim
 #from subsystems.ladderclimbing import MotorSubsystem, SpinMotorCommand
-from subsystems.newdrawer import MySubsystem, RotateToAngle
+from subsystems.newdrawer import MySubsystem, SpinMotorsCommand
 
 
 class RobotContainer:
@@ -36,7 +36,7 @@ class RobotContainer:
         self.launcher = LaunchetyLauncherSubsystem()
         self.feed = FreakingFeederSubsystem()
         self.intake = IncredibleIntakeSubsystem()
-        self.drawer = IntakeDrawerSubsystem()
+        #self.drawer = IntakeDrawerSubsystem()
         self.aim = LauncherAimSubsystem()
         #self.motor = MotorSubsystem()
         self.newdrawer = MySubsystem()
@@ -120,10 +120,12 @@ class RobotContainer:
             Shoot(self.launcher, 0.45)
         )
 
+        """
         #LIMELIGHTLAUNCHERTest
         button.Trigger(lambda: self.driver_controller_raw.get_trigger("R", 0.1)).whileTrue(
             commands2.cmd.run(lambda: self._shoot_from_distance(), self.launcher)
         )
+        """
 
         
         # Intake Balls at the back with LB
@@ -132,18 +134,19 @@ class RobotContainer:
         )
 
         # Make Drawer Roll Out with Y (only if not locked)
-        button.Trigger(lambda: self.driver_controller_raw.get_button("Y") and not self.drawer_locked).onTrue(
-            commands2.cmd.runOnce(self.roll_out_drawer, self.drawer)
+        button.Trigger(lambda: self.driver_controller_raw.get_button("Y")).onTrue(
+            commands2.cmd.runOnce(self.roll_out_drawer, self.newdrawer)
         )
-
-        # Hopefully make it move just a little bit with X
+        """
+        # RotateToAngle with X question Mark?
         button.Trigger(lambda: self.driver_controller_raw.get_button("X")).onTrue(
             RotateToAngle(self.newdrawer, 45.0)
         )
+        """
 
         # Make Drawer Roll In with A (unlock after rolling in)
-        button.Trigger(lambda: self.driver_controller_raw.get_button("A") and self.drawer_locked).onTrue(
-            commands2.cmd.runOnce(self.roll_in_drawer, self.drawer)
+        button.Trigger(lambda: self.driver_controller_raw.get_button("A")).onTrue(
+            commands2.cmd.runOnce(self.roll_in_drawer, self.newdrawer)
         )
         
         # Aim Up with Up on the D-Pad
@@ -160,22 +163,25 @@ class RobotContainer:
             )
         )
 
-        # Reset wheels to forward position with W d_pad
+        # Reset gyro with W d_pad
 
         button.Trigger(lambda: self.driver_controller_raw.get_d_pad_pull("W")).onTrue(
         commands2.cmd.runOnce(self.robot_drive.zero_heading, self.robot_drive)   
         )
 
     def roll_out_drawer(self) -> None:
-        """Roll the drawer out and lock it."""
-        Rollout(self.drawer, 0.6).withTimeout(4.0).schedule()
+        '''Roll the drawer out and lock it.'''
+        print("Rolling out drawer...")
+        SpinMotorsCommand(self.newdrawer, rotations=9.0).schedule()
         self.drawer_locked = True  # Lock the drawer after rolling out
 
     def roll_in_drawer(self) -> None:
-        """Roll the drawer in and unlock it."""
-        Rollout(self.drawer, -0.6).withTimeout(3.8).schedule()
+        '''Roll the drawer in and unlock it.'''
+        print("Rolling in drawer...")
+        SpinMotorsCommand(self.newdrawer, rotations=0.0).schedule()
         self.drawer_locked = False  # Unlock the drawer after rolling in
-
+        
+    """
     def _shoot_from_distance(self):
         distance = self.camera.getDistanceMeters()
         if self.camera.hasTarget() and distance > 0:
@@ -183,3 +189,4 @@ class RobotContainer:
         else:
             speed = 0.45  # fallback speed if no target
         self.launcher.set_speed(speed)  # adjust to match your launcher method name
+    """

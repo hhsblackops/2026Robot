@@ -29,7 +29,7 @@ class DriveConstants:
     # kMaxSpeedTeleop = kMaxSpeed * 1.75
     kMaxAngularSpeed = 7  # Set max rotation speed rot/s 20
     # kMaxAngularSpeedTeleop = kMaxAngularSpeed * 1.75
-    kGyroReversed = False
+    kGyroReversed = True
 
     # 0.52705 for all of these at first
     m_FL_location = Translation2d(0.52705 / 2, 0.52705 / 2)
@@ -58,7 +58,7 @@ class DriveConstants:
     # ob_drive_pid = [0, 0, 0, 1/16.6] need to convert to meters, bud
     #ob_drive_pid = [0.25, 0, 0.01, 1 / feetToMeters(16.6)]
     ob_drive_pid = [0.25, 0, 0.01, 0]
-    ob_steer_pid = [7.5, 0, 0.1, 0]
+    ob_steer_pid = [6.5, 0, 0.1, 0]
 
 class AutoConstants:
     kMaxSpeedMetersPerSecond = DriveConstants.kMaxSpeed
@@ -133,14 +133,10 @@ class ClimbConstants:
     climber_motor_id = 22
 
 class IntakeConstants:
-    intake_id = 12
-    ldrawer_id = 13
+    intake_id = 13
+    ldrawer_id = 12
 
-    launch_gear_ratio = 3.0
+    launch_gear_ratio = 0.33
     degrees_per_rotation = 360.0
-    newdrawer_motor_id = 15
-    
-
-
-
-
+    newdrawer_motor_id = 22
+    newdrawer_motor_id_2 = 21
